@@ -1,0 +1,3 @@
+shots:
+  - {id: s01, duration: 4, framing: 中景, action: 林乔放下手。, characters: [{id: lin, clothing: 米色衬衫, makeup: 素颜}]}
+  - {id: s02, duration: 4, framing: 近景, action: 林乔转身。, characters: [{id: lin, clothing: 蓝色工装, makeup: 舞台妆}]}

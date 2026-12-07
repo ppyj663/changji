@@ -1,0 +1,12 @@
+id: s04
+duration: 6
+framing: 双人近景
+scene: awning
+location: awning
+storyTime: {start: 131, end: 132}
+characters:
+  - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+  - {id: tang-yi, name: 唐姨, clothing: 反光条工装外套}
+props: [bike, brass-key]
+action: 唐姨挪开半步。陈默站起来，绕过她的手按响旧车铃。
+prompt: 不推近脸，停在两个人的手和车铃上。

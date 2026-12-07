@@ -1,0 +1,14 @@
+id: s02
+duration: 5
+framing: 跟拍中景
+scene: counter
+location: counter
+storyTime: {start: 129, end: 130}
+characters:
+  - {id: tang-yi, name: 唐姨, clothing: 反光条工装外套}
+  - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+props: [receipt]
+propChanges:
+  - {prop: brass-key, action: exit, reason: 唐姨把钥匙揣进口袋，离开柜台。}
+action: 唐姨攥起钥匙收到工装口袋，推门。陈默跟着走。
+prompt: 最后留半拍在柜台上孤零零的旧小票。

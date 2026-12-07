@@ -1,0 +1,25 @@
+# 架构
+
+场记使用 pnpm workspaces 和 TypeScript project references。包之间通过公开入口导入，CLI 可打包为单文件程序并随附模板。
+
+| 工作区包 | 职责 |
+| --- | --- |
+| `@changji/types` | 项目和镜头数据结构、诊断契约、平台标识。 |
+| `@changji/core` | 发现项目根目录，读取 UTF-8 Markdown 与 YAML，校验数据，组装模型，运行注册规则。 |
+| `@changji/rules` | 提供独立的九条规则以及默认级别、描述和修复建议。 |
+| `@changji/exporters` | 从模型生成逐镜头提示词和分镜 CSV，提示词支持四种平台和两种输出格式。 |
+| `@changji/cli` | Commander 命令、中文输出、脚手架和本地导出。 |
+
+读取阶段校验类型、唯一性和目录布局。YAML 通过抽象语法树定位错误，Markdown 记录正文起始行。规则阶段使用已解析的只读视图和诊断回调，规则表现由核心引擎应用配置。镜头顺序来自清单或文件名，剧集按 `number` 排序。相同输入生成稳定的诊断顺序和导出内容。
+
+## 扩展规则
+
+规则从 `@changji/types` 的 `Rule` 接口获取契约。每条规则有唯一 `code`、`description`、`severity`、`suggestion` 和 `check` 方法。 `check` 通过 `report(source, message)` 返回结果，级别由核心应用；可用 `fieldSource(record, 'field')` 定位对象字段。
+
+程序调用者可将自定义规则连同 `builtinRules` 传给 `checkProject(project, [...builtinRules, customRule])`。内置 CLI 的规则由 `packages/rules/src/index.ts` 注册。
+
+## 构建和测试
+
+`tsc -b` 按依赖编译工作区。 `pnpm build` 再用 Rollup 将 CLI、解析器和命令行依赖打包到 `packages/cli/dist/index.js`。这个文件和模板即可用于 CLI 发布包。 `pnpm typecheck` 使用相同的 TypeScript 项目引用做增量检查。
+
+根目录的 `tests/` 包含模型验证、九条规则的成对 YAML 场景、平台提示词断言和在临时项目运行的 CLI 烟雾测试。GitHub Actions 在 Windows 和 Linux 上运行构建、类型检查、Lint 和测试。

@@ -1,0 +1,11 @@
+id: lin-qiao
+name: 林乔
+aliases: [小乔]
+appearanceLock:
+  发型: 齐耳黑色直发
+  五官: 窄双眼皮和短圆下巴
+  标记: 右眉尾有一道浅疤
+personality: 遵守规矩，体贴藏在行动里。
+relationships:
+  - character: tang-yi
+    description: 唐姨每天经过店里，林乔会替她留一杯热水。

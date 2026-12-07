@@ -1,0 +1,5 @@
+version: 1
+title: 夜班便利店
+rules: {}
+export:
+  platforms: [jimeng, kling, xiaoyunque, doubao]

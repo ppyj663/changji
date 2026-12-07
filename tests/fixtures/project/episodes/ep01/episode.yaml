@@ -1,0 +1,8 @@
+id: ep01
+number: 1
+name: 第一晚
+characters: [lin, chen]
+locations: [shop]
+props: [key, ticket]
+timeline: {start: 0, end: 10}
+targetDuration: 8

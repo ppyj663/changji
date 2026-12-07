@@ -1,0 +1,13 @@
+id: s03
+duration: 6
+framing: 低机位近景
+scene: awning
+location: awning
+storyTime: {start: 130, end: 131}
+characters:
+  - {id: tang-yi, name: 唐姨, clothing: 反光条工装外套}
+  - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+props: [bike, brass-key]
+action: 唐姨递出钥匙，陈默沿地上那道白漆线蹲下，打开链锁。
+dialogue: "陈默：一直停这儿啊？"
+prompt: 拍全钥匙入锁的动作，白色停车线占画面下沿。

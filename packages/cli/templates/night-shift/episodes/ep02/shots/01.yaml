@@ -1,0 +1,14 @@
+id: s01
+duration: 5
+framing: 中景
+scene: counter
+location: counter
+storyTime: {start: 125, end: 129}
+characters:
+  - {id: lin-qiao, name: 林乔, clothing: 深绿围裙配米色衬衫}
+  - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+  - {id: tang-yi, name: 唐姨, clothing: 反光条工装外套}
+props: [receipt, brass-key]
+action: 热饮柜响一声，唐姨进门，看一眼钥匙才抬头看陈默。
+dialogue: "唐姨：还会骑吗？"
+prompt: 暖灯照到唐姨袖口反光条时切近。

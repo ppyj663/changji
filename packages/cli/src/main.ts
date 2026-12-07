@@ -1,0 +1,262 @@
+import { resolve } from 'node:path';
+import { Command, CommanderError } from 'commander';
+import { checkProject, findProjectRoot, getProjectStats, loadConfig, loadProject, ProjectError, unknownRules } from '@changji/core';
+import { createPromptPackage, platformNames, PromptError, serializePromptPackage, serializeShotList } from '@changji/exporters';
+import { builtinRules } from '@changji/rules';
+import { platforms } from '@changji/types';
+import type { Diagnostic, Platform, Project, RuleSetting } from '@changji/types';
+import { CliError, initProject, writeExports } from './files.js';
+
+declare const CHANGJI_VERSION: string;
+declare const CHANGJI_MINIMUM_NODE: string;
+const program = new Command();
+const seconds = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
+const inputPath = '项目根目录，省略时从当前目录向上查找';
+
+function localizeUsage(term: string): string {
+  return term.replaceAll('[options]', '[选项]').replaceAll('[command]', '[命令]')
+    .replaceAll('<format>', '<格式>').replaceAll('<platforms>', '<平台>').replaceAll('<directory>', '<目录>')
+    .replaceAll('<id>', '<剧集标识>');
+}
+
+program
+  .name('changji')
+  .description('场记 · 在本地管理剧本、检查连戏并导出镜头提示词。')
+  .version(CHANGJI_VERSION, '-V, --version', '显示版本')
+  .helpOption('-h, --help', '显示帮助')
+  .helpCommand(false)
+  .exitOverride()
+  .showSuggestionAfterError(false)
+  .allowExcessArguments(false)
+  .configureOutput({ outputError: () => undefined })
+  .configureHelp({
+    formatHelp(command, helper) {
+      const lines = [`用法：${localizeUsage(helper.commandUsage(command))}`, '', helper.commandDescription(command)];
+      const section = <T>(heading: string, items: T[], term: (value: T) => string, description: (value: T) => string) => {
+        if (items.length === 0) return;
+        lines.push('', heading);
+        for (const item of items) {
+          const details = description(item);
+          lines.push(`  ${localizeUsage(term(item))}${details ? `  ${details}` : ''}`);
+        }
+      };
+      section('参数：', helper.visibleArguments(command), (item) => helper.argumentTerm(item), (item) => helper.argumentDescription(item));
+      section('选项：', helper.visibleOptions(command), (item) => helper.optionTerm(item),
+        (item) => item.long === '--help' ? '显示帮助' : helper.optionDescription(item));
+      section('命令：', helper.visibleCommands(command), (item) => helper.subcommandTerm(item), (item) => helper.subcommandDescription(item));
+      if (command === program) lines.push('', '运行 changji <命令> --help 查看命令用法。');
+      return lines.join('\n') + '\n';
+    },
+  });
+
+function projectCommand(name: string, description: string, alias?: string): Command {
+  const command = program.command(name).description(description).argument('[路径]', inputPath);
+  if (alias) command.alias(alias);
+  return command;
+}
+
+function showDiagnostics(diagnostics: readonly Diagnostic[]): void {
+  for (const issue of diagnostics) {
+    const { file, line, column, field } = issue.source;
+    const at = `${file}:${line}${column === undefined ? '' : `:${column}`}${field ? ` (${field})` : ''}`;
+    console.log(`[${issue.code}] ${issue.severity} ${at} ${issue.message}\n  修复建议：${issue.suggestion}`);
+  }
+}
+
+async function rootFor(path: string | undefined): Promise<string> {
+  return path === undefined ? (await findProjectRoot()) ?? process.cwd() : resolve(path);
+}
+
+async function getProject(path: string | undefined): Promise<Project> {
+  return loadProject(await rootFor(path));
+}
+
+function selectedPlatforms(input: string | undefined, defaults: Platform[]): Platform[] {
+  if (input === undefined) return defaults;
+  if (input === 'all') return [...platforms];
+  const selected: Platform[] = [];
+  for (const token of input.split(',')) {
+    const platform = platforms.find((item) => item === token.trim());
+    if (!platform) throw new CliError('export.invalid_platform', '平台应为 jimeng、kling、xiaoyunque、doubao 或 all。');
+    if (!selected.includes(platform)) selected.push(platform);
+  }
+  return selected;
+}
+
+function meetsMinimumVersion(version: string, minimum: string): boolean {
+  const parts = version.split('.').map(Number);
+  const required = minimum.split('.').map(Number);
+  const difference = required.findIndex((part, index) => part !== parts[index]);
+  return difference === -1 || (parts[difference] ?? 0) > (required[difference] ?? 0);
+}
+
+program.command('init')
+  .description('创建项目目录，默认放入《夜班便利店》示例。')
+  .argument('[路径]', '目标目录，省略时使用当前目录')
+  .option('--empty', '创建空项目骨架')
+  .action(async (path: string | undefined, options: { empty?: boolean }) => {
+    const target = await initProject(path ?? '.', options.empty === true);
+    console.log(`已初始化场记项目：${target}`);
+    console.log(options.empty ? '编辑 changji.yaml 开始写作。' : '示例包含两处练习问题。可用 changji check "<项目路径>" 查看和修复。');
+  });
+
+projectCommand('check', '检查项目格式、引用和连戏，显示位置及修复建议。', 'validate')
+  .option('--strict', '有警告时也返回非零退出码')
+  .option('--format <format>', '诊断输出格式，可选 text 或 json，默认 text')
+  .action(async (path: string | undefined, options: { strict?: boolean; format?: string }) => {
+    const format = options.format ?? 'text';
+    if (format !== 'text' && format !== 'json') throw new CliError('check.invalid_format', '诊断格式应为 text 或 json。');
+    let diagnostics: Diagnostic[];
+    try {
+      diagnostics = checkProject(await getProject(path), builtinRules);
+    } catch (error) {
+      if (!(error instanceof ProjectError)) throw error;
+      diagnostics = error.diagnostics;
+    }
+    const summary = { error: 0, warn: 0, info: 0 };
+    for (const issue of diagnostics) summary[issue.severity]++;
+    if (format === 'json') console.log(JSON.stringify({ diagnostics, summary }, null, 2));
+    else {
+      showDiagnostics(diagnostics);
+      console.log(`检查完成：${summary.error} 个错误，${summary.warn} 个警告，${summary.info} 条提示。`);
+    }
+    if (summary.error || (options.strict && summary.warn)) process.exitCode = 1;
+  });
+
+projectCommand('doctor', '检查 Node.js 版本、项目文件布局和数据格式。')
+  .action(async (path: string | undefined) => {
+    const version = process.versions.node;
+    const requirements = `Node.js ${version}，要求 >=${CHANGJI_MINIMUM_NODE}。`;
+    if (meetsMinimumVersion(version, CHANGJI_MINIMUM_NODE)) console.log(`通过 · ${requirements}`);
+    else {
+      console.log(`[doctor.node_version] ${requirements}请升级 Node.js。`);
+      process.exitCode = 1;
+    }
+    const project = await getProject(path);
+    const diagnostics = unknownRules(project.config, builtinRules);
+    if (diagnostics.length > 0) throw new ProjectError(diagnostics);
+    console.log(`项目结构通过：${project.config.title}（${project.root}）`);
+  });
+
+projectCommand('export', '导出即梦、可灵、小云雀或豆包的镜头提示词。', 'prompt')
+  .option('-p, --platform <platforms>', '平台标识用逗号分隔，all 表示全部平台')
+  .option('-o, --out <directory>', '输出目录，默认项目下的 exports/')
+  .option('-f, --format <format>', '输出 md 或 json，默认 md')
+  .option('-e, --episode <id>', '仅导出指定剧集')
+  .option('--shot-list', '同时导出分镜 CSV')
+  .action(async (path: string | undefined, options: { platform?: string; out?: string; format?: string; episode?: string; shotList?: boolean }) => {
+    const format = options.format ?? 'md';
+    if (format !== 'md' && format !== 'json') throw new CliError('export.invalid_format', '导出格式应为 md 或 json。');
+    const project = await getProject(path);
+    const episodes = options.episode === undefined
+      ? project.episodes : project.episodes.filter((episode) => episode.id === options.episode);
+    if (options.episode !== undefined && episodes.length === 0) {
+      throw new CliError('export.unknown_episode', `找不到剧集“${options.episode}”。可用 changji episodes 查看剧集标识。`);
+    }
+    if (!episodes.some((episode) => episode.shots.length > 0)) {
+      throw new CliError('export.no_shots', '所选范围没有镜头。添加镜头后再导出。');
+    }
+
+    const files = new Map<string, string>();
+    const selected = selectedPlatforms(options.platform, project.config.exportPlatforms);
+    const suffix = options.episode === undefined ? '' : `-${options.episode}`;
+    for (const platform of selected) {
+      const file = `prompts-${platform}${suffix}.${format}`;
+      files.set(file, serializePromptPackage(createPromptPackage(project, platform, episodes), format));
+    }
+    if (options.shotList) files.set(`shots${suffix}.csv`, serializeShotList(episodes));
+    const output = resolve(project.root, options.out ?? 'exports');
+    const paths = await writeExports(output, files);
+    paths.forEach((file, index) => {
+      const platform = selected[index];
+      console.log(`已导出${platform ? platformNames[platform] : '分镜表'}：${file}`);
+    });
+  });
+
+projectCommand('status', '显示项目名称、资料卡、剧集和检查概况。', 'overview')
+  .action(async (path: string | undefined) => {
+    const project = await getProject(path);
+    const stats = getProjectStats(project);
+    const issues = checkProject(project, builtinRules);
+    console.log(`项目：${project.config.title}\n目录：${project.root}`);
+    console.log(`角色 ${stats.characters} · 地点 ${stats.locations} · 道具 ${stats.props} · 剧集 ${stats.episodes} · 镜头 ${stats.shots}`);
+    console.log(`检查：${issues.filter((issue) => issue.severity === 'error').length} 个错误，${issues.filter((issue) => issue.severity === 'warn').length} 个警告。`);
+  });
+
+projectCommand('characters', '列出角色标识、姓名和别名。', 'cast').action(async (path: string | undefined) => {
+  const { characters } = await getProject(path);
+  if (characters.size === 0) console.log('项目还没有角色卡。');
+  for (const { id, name, aliases } of characters.values()) {
+    console.log(`${id}  ${name}${aliases.length ? `（别名：${aliases.join('、')}）` : ''}`);
+  }
+});
+
+projectCommand('episodes', '按集数列出剧集及镜头数。', 'list').action(async (path: string | undefined) => {
+  const { episodes } = await getProject(path);
+  if (episodes.length === 0) console.log('项目还没有剧集。');
+  for (const episode of episodes) {
+    console.log(`第 ${episode.number} 集  ${episode.id}  ${episode.name}  ${episode.shots.length} 个镜头`);
+  }
+});
+
+projectCommand('stats', '统计各集和全项目的镜头数与成片时长。').action(async (path: string | undefined) => {
+  const project = await getProject(path);
+  const stats = getProjectStats(project);
+  for (const episode of project.episodes) {
+    const total = episode.shots.reduce((sum, shot) => sum + shot.duration, 0);
+    console.log(`${episode.id}  ${episode.shots.length} 个镜头  ${seconds.format(total)} 秒`);
+  }
+  console.log(`合计：${stats.episodes} 集，${stats.shots} 个镜头，${seconds.format(stats.durationSeconds)} 秒。`);
+});
+
+program.command('rules')
+  .description('显示内置规则、默认级别及项目开关。')
+  .argument('[路径]', '项目目录，找不到项目时显示内置默认设置')
+  .action(async (path: string | undefined) => {
+    const root = path === undefined ? await findProjectRoot() : resolve(path);
+    const config = root === undefined ? undefined : await loadConfig(root);
+    for (const rule of builtinRules) {
+      const setting: RuleSetting | undefined = config?.rules[rule.code];
+      console.log(`${rule.code} [${setting?.enabled === false ? '关闭' : '开启'} · ${setting?.severity ?? rule.severity} · 默认 ${rule.severity}] ${rule.description}`);
+      console.log(`  修复建议：${rule.suggestion}`);
+    }
+    if (config) {
+      const diagnostics = unknownRules(config, builtinRules);
+      showDiagnostics(diagnostics);
+      if (diagnostics.length > 0) process.exitCode = 1;
+    }
+  });
+
+function commanderMessage(error: CommanderError): string {
+  const token = error.message.match(/'([^']+)'/)?.[1];
+  const argument = token ? `“${token}”` : '';
+  switch (error.code) {
+    case 'commander.unknownCommand': return `未知命令${argument}。`;
+    case 'commander.unknownOption': return `未知选项${argument}。`;
+    case 'commander.optionMissingArgument': return `选项${argument}缺少参数值。`;
+    case 'commander.missingArgument': return `缺少必需参数${argument}。`;
+    case 'commander.excessArguments': return '位置参数过多。';
+    default: return '命令行参数有误。';
+  }
+}
+
+try {
+  if (process.argv.length === 2) program.help();
+  await program.parseAsync();
+} catch (error) {
+  if (error instanceof CommanderError) {
+    process.exitCode = error.exitCode === 0 ? 0 : 2;
+    if (error.exitCode !== 0) console.error(`[cli.usage] ${commanderMessage(error)}请查看对应命令的 --help。`);
+  } else if (error instanceof ProjectError) {
+    showDiagnostics(error.diagnostics);
+    process.exitCode = 1;
+  } else if (error instanceof CliError || error instanceof PromptError) {
+    console.error(`[${error.code}] ${error.message}`);
+    process.exitCode = 2;
+  } else {
+    const system = error instanceof Error && 'code' in error ? String(error.code) : undefined;
+    const path = error instanceof Error && 'path' in error ? `（${String(error.path)}）` : '';
+    console.error(`[cli.operation_failed] 操作失败${system ? `（${system}）` : ''}${path}。请检查路径和读写权限。`);
+    process.exitCode = 2;
+  }
+}

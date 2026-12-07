@@ -1,0 +1,17 @@
+{
+  "name": "@changji/core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@changji/types": "workspace:*",
+    "yaml": "2.8.2"
+  }
+}

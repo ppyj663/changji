@@ -1,0 +1,29 @@
+{
+  "name": "changji-language",
+  "displayName": "场记项目文件",
+  "description": "为 changji.yaml 提供场记语言标识和 YAML 高亮。",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "changji",
+        "aliases": ["场记 YAML", "Changji YAML"],
+        "filenames": ["changji.yaml"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "changji",
+        "scopeName": "source.changji",
+        "path": "./syntaxes/changji.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+shots:
+  - {id: s01, duration: 0.2, framing: 中景, action: 林乔放下手。}
+  - {id: s02, duration: 18, framing: 近景, action: 林乔转身。}

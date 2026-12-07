@@ -1,0 +1,9 @@
+id: ep01
+number: 1
+name: 还没到点
+description: 林乔核对遗失物小票，意外发现是唐姨安排的取件。
+characters: [lin-qiao, chen-mo]
+locations: [counter]
+props: [receipt, brass-key]
+timeline: {start: 118, end: 125}
+targetDuration: 22

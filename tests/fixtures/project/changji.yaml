@@ -1,0 +1,5 @@
+version: 1
+title: 深夜测试
+rules: {}
+export:
+  platforms: [jimeng]

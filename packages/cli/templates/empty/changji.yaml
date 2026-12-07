@@ -1,0 +1,5 @@
+version: 1
+title: 未命名项目
+rules: {}
+export:
+  platforms: [jimeng, kling, xiaoyunque, doubao]

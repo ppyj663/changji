@@ -1,0 +1,54 @@
+shots:
+  - id: s01
+    duration: 5
+    framing: 中景
+    scene: counter
+    location: counter
+    storyTime: {start: 118, end: 119}
+    characters:
+      - {id: lin-qiao, name: 林乔, clothing: 深绿围裙配米色衬衫, makeup: 素颜}
+      - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+    props: [receipt]
+    action: 门铃响，陈默把旧小票推过柜台。
+    dialogue: "陈默：我来拿钥匙。"
+    prompt: 从玻璃门内侧拍，玻璃上雨水反射店内灯牌。
+  - id: s02
+    duration: 6
+    framing: 特写
+    scene: counter
+    location: counter
+    storyTime: {start: 119, end: 120}
+    characters:
+      - {id: lin-qiao, name: 林乔, clothing: 深绿围裙配米色衬衫}
+    props: [receipt]
+    action: 林乔擦开台面水迹，把旧小票翻过来。
+    prompt: 焦点落在小票背面蓝色的 02:10，保留纸上折痕。
+  - id: s03
+    duration: 6
+    framing: 近景
+    scene: counter
+    location: counter
+    storyTime: {start: 120, end: 121}
+    characters:
+      - id: lin-qiao
+        name: 林乔
+        appearance:
+          发型: 齐肩卷发
+        clothing: 深绿围裙配米色衬衫
+    props: [receipt, brass-key]
+    propChanges:
+      - {prop: brass-key, action: enter, reason: 林乔从柜下取出寄存的钥匙。}
+    action: 林乔捏着钥匙柄的蓝绳，给陈默看绳结。
+    dialogue: "林乔：还没到点。这个结，是唐姨打的？"
+    prompt: 先对焦柜沿上方的钥匙，再移向林乔的眼睛。
+  - id: s04
+    duration: 5
+    framing: 越肩近景
+    scene: counter
+    location: counter
+    storyTime: {start: 121, end: 125}
+    characters:
+      - {id: chen-mo, name: 陈默, clothing: 淋湿的深蓝外卖外套}
+    props: [receipt, brass-key]
+    action: 陈默的目光越过林乔，落向逐渐安静的雨棚。
+    prompt: 构图保持柜台上的旧小票和黄铜钥匙在前景边缘。

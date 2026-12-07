@@ -1,0 +1,3 @@
+shots:
+  - {id: s01, duration: 4, framing: 中景, action: 林乔放下手。, dialogue: 请打开热柜。}
+  - {id: s02, duration: 4, framing: 近景, action: 林乔转身。, prompt: 使用 V.O. 引出人物动作。}

@@ -1,0 +1,34 @@
+{
+  "name": "@changji/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "场记，离线长篇故事与短剧连戏检查工具",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "changji": "./bin/changji.js"
+  },
+  "files": [
+    "bin",
+    "dist/index.js",
+    "templates",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "devDependencies": {
+    "@changji/types": "workspace:*",
+    "@changji/core": "workspace:*",
+    "@changji/rules": "workspace:*",
+    "@changji/exporters": "workspace:*",
+    "commander": "14.0.3",
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "rollup": "^4.53.0"
+  }
+}

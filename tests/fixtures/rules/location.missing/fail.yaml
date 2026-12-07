@@ -1,0 +1,5 @@
+shots:
+  - {id: s01, duration: 4, framing: 中景, action: 推门}
+  - {id: s02, duration: 4, location: shop, framing: 近景, action: 关门}
+  - {id: s03, duration: 4, framing: 特写, action: 开灯}
+  - {id: s04, duration: 4, scene: montage, framing: 特写, action: 画面渐黑}

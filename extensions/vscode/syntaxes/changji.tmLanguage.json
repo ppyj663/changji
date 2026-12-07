@@ -1,0 +1,5 @@
+{
+  "name": "Changji YAML",
+  "scopeName": "source.changji",
+  "patterns": [{ "include": "source.yaml" }]
+}

@@ -1,0 +1,9 @@
+id: ep02
+number: 2
+name: 留个位置
+description: 唐姨下工归来，陈默打开发旧的自行车锁。
+characters: [lin-qiao, chen-mo, tang-yi]
+locations: [counter, awning]
+props: [receipt, brass-key, bike]
+timeline: {start: 125, end: 132}
+targetDuration: 22

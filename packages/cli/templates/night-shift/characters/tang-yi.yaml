@@ -1,0 +1,11 @@
+id: tang-yi
+name: 唐姨
+aliases: [唐芳]
+appearanceLock:
+  发型: 灰黑发盘成低髻
+  五官: 单眼皮，眼角细纹
+  标记: 左手食指戴银色顶针
+personality: 开口先问吃了没有，不直接说自己等了多久。
+relationships:
+  - character: chen-mo
+    description: 儿子回城后一直绕开老小区。
