@@ -1,0 +1,138 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: lift
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 75
+      end: 76
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props:
+      &a1 []
+    action: 顾遥把手机放低，拍进挂钟和门禁读头。程漪数一声钟响，再比着备忘录记下此刻的误差。
+    dialogue: 顾遥：现在我们知道它慢多少。那晚谁拍过这里？
+  - id: s02
+    scene: scene-1
+    location: ""
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 76
+      end: 77
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a1
+    action: 周竞把工单的自动提醒翻到消息序列最开头。程漪靠近一寸，屏幕反光里映着分针朝同一方向走。
+    dialogue: 周竞：平台先报离线，再报恢复。它不管里面还有没有人。
+  - id: s03
+    scene: scene-1
+    location: lift
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 77
+      end: 78
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a1
+    action: 顾遥指向告示上旧胶带缠过两层的位置，周竞抬手比一比下边那张原来有多大。
+    dialogue: 顾遥：我能提供那天发到业主群里的原图。别把发群时间当拍照时间。
+  - id: s04
+    scene: scene-1
+    location: lift
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 78
+      end: 79
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: *a1
+    action: 程漪把两组时间写在不同颜色的便笺上，贴到玻璃门同样的高度。顾遥逐一念完，两人都没去移动纸的位置。
+    dialogue: 程漪：这里差了十四分钟。查的是这十四分钟里告知过谁。
+  - id: s05
+    scene: scene-2
+    location: meeting
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 79
+      end: 80
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+        appearance:
+          发型: 盖住眉毛的湿刘海
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: &a2
+      - board
+    action: 陆衡把一份说明翻到标着“误差”的半页，顾遥把文件往回推了一寸。磁吸排班板留在两人正中间。
+    dialogue: 顾遥：你要说系统有误。先把当时在场的人写进去。
+  - id: s06
+    scene: scene-2
+    location: meeting
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 80
+      end: 81
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: *a2
+    action: 程漪把夜班磁片挪到相邻两列。陆衡盯着空位看了几秒，然后从自己手边抽出另一张无字磁片。
+    dialogue: 陆衡：第四个人本来该是我。我给门岗打的电话，没有下楼。
+  - id: s07
+    scene: scene-2
+    location: meeting
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 81
+      end: 82
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: *a2
+    action: 程漪将四张磁片拍进同一画面。顾遥问能不能把照片给楼上住户看，程漪先翻到空白那面。
+    dialogue: 程漪：先让上面有名字的人逐个确认。确认时间单独记。

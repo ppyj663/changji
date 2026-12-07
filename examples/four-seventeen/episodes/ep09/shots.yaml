@@ -1,0 +1,141 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: meeting
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 120
+      end: 121
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: &a1
+      - board
+    action: 陆衡把邮件副本转向程漪，抬手挡住窗外倒影。他只给她看最上一条要求补录的指示。
+    dialogue: 陆衡：上面的字我照做了。但让夜班把时间填齐，是我交代的。
+  - id: s02
+    scene: scene-1
+    location: meeting
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 121
+      end: 122
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+    props: *a1
+    action: 程漪用末端的磁片压纸，给陆衡明确指出现场时间和补录时间两处空格。他往后一靠，把背挺直。
+    dialogue: 程漪：写你当时知道什么。你今天才知道的，另开一行。
+  - id: s03
+    scene: scene-1
+    location: meeting
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 122
+      end: 123
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a1
+    action: 陆衡解开袖口，手掌压着自己那份说明。他先写完发生时间，再抬起笔请许知微报一下现在几点。
+    dialogue: 许知微：九点二十六。你确认我说的是现在。
+  - id: s04
+    scene: scene-1
+    location: meeting
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 123
+      end: 124
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a1
+    action: 陆衡把新说明推向最远一张纸，让自己签的位置跟另外三份对齐。窗影已经离开刚才那一格。
+    dialogue: 陆衡：四份一起公示。用最初那份报表的人，我挨个联系。
+  - id: s05
+    scene: scene-2
+    location: dock
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 124
+      end: 125
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: &a2
+      - card
+    action: 严春核对编号，还是把红边访客证按老习惯倒扣着递出去。沈临接到之后当面检查松动的背夹。
+    dialogue: 严春：这次进和出分别签。空出来那一行留我们自己查。
+  - id: s06
+    scene: scene-2
+    location: west-door
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 125
+      end: 126
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+        appearance:
+          标记: 左手虎口有旧烫痕
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+    props: *a2
+    action: 沈临接过陆衡的复核文件，在页脚按一下原来折角的位置。陆衡用笔圈出承包商的到场处。
+    dialogue: 沈临：名字能写全，来晚了也能写。请别为了我把前一行擦掉。
+  - id: s07
+    scene: scene-2
+    location: dock
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 126
+      end: 127
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+    props: *a2
+    action: 登记窗里开始换笔芯。沈临给陆衡让出半步，两人各自在纸张能看到对方的位置写下签收时间。
+    dialogue: 陆衡：原件交乔楠，报告给顾遥留一个版本。

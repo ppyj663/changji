@@ -1,0 +1,139 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: archive
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 30
+      end: 31
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a1
+      - slip
+      - log
+    action: 乔楠把底联纸平摊在玻璃上，透出背面独立序号。许知微贴着玻璃边缘放下蓝脊交接簿。
+    dialogue: 乔楠：如果两张连号，打印机就只能在一个地方。
+  - id: s02
+    scene: scene-1
+    location: archive
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 31
+      end: 32
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+    props: *a1
+    action: 许知微顺着序号念到最后一位，发现纸被向内折过。乔楠不用指甲，拿一张硬纸慢慢垫开压痕。
+    dialogue: 许知微：这张不是回执，是回访记录。
+  - id: s03
+    scene: scene-1
+    location: archive
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 32
+      end: 33
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+        appearance:
+          标记: 左耳戴一对金耳环
+    props: *a1
+    action: 程漪拿便笺遮住两格住址，乔楠才将纸旋向她。末栏的联系人被折痕切成上下两半。
+    dialogue: 程漪：原件留这里。交接大厅那块屏，别再放住户的完整号码。
+  - id: s04
+    scene: scene-1
+    location: archive
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 33
+      end: 34
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a1
+    action: 许知微挪开台灯，给程漪留出读落款的角度。程漪压下一张便笺准备写“待复核”，笔尖在纸上停住。
+    dialogue: 程漪：要先有人愿意留下真名。
+  - id: s05
+    scene: scene-2
+    location: walkway
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 34
+      end: 35
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props:
+      &a2 []
+    action: 顾遥把保温袋向许知微一推。许知微接住垂下去的提带，没打开前先确认对方点头。
+    dialogue: 顾遥：药得保持低温。不能到第二天才有人告诉我货梯停了。
+  - id: s06
+    scene: scene-2
+    location: walkway
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 35
+      end: 36
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: *a2
+    action: 程漪记下住户同意引用的一句话。顾遥当场划掉“物品延误”，在旁边工工整整地写下“药品滞留”。
+    dialogue: 顾雅：你可以把号码遮掉，但这几个字请留下。
+  - id: s07
+    scene: scene-2
+    location: walkway
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 36
+      end: 37
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a2
+    action: 许知微把这张经住户确认的纸夹进资料板。保温袋抬起来，台阶上留下两道深浅不同的水印。
+    dialogue: 许知微：明天再有人问，我就把你改的这句念给他听。

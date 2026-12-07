@@ -1,0 +1,139 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: archive
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 60
+      end: 61
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props: &a1
+      - slip
+      - seal
+    action: 沈临用掌根压住卷起的底联纸，却避开签名那一角。乔楠看一眼他手的位置，将装订边向外推。
+    dialogue: 乔楠：手松开，订单号和送存号要一起入镜。
+  - id: s02
+    scene: scene-1
+    location: archive
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 61
+      end: 62
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 干净的浅蓝衬衫
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+    props: *a1
+    action: 沈临的指节渐渐放平。乔楠把白色封条撕到一半，转头确认门外没人等着催下一份。
+    dialogue: 沈临：你们拿到的是补单。纸是当天的，工单号是后来补进的。
+  - id: s03
+    scene: scene-1
+    location: archive
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 62
+      end: 63
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+        appearance:
+          眼镜: 黑色方框眼镜
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: *a1
+    action: 程漪把一张不透明垫纸移到号码下。乔楠封起旧封套，笔划停在经手时间的最后一分钟。
+    dialogue: 程漪：标两行。补录的时间照你的记录写，发生时间先空着。
+  - id: s04
+    scene: scene-1
+    location: archive
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 63
+      end: 64
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props: *a1
+    action: 程漪把一份未填的签字表推向沈临，另一份收进自己文件夹。沈临带来的工具包趴在桌腿旁。
+    dialogue: 沈临：原件是我开车拿回来的。谁交出来的，我要当着他的面说。
+  - id: s05
+    scene: scene-2
+    location: dock
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 64
+      end: 65
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props:
+      &a2 []
+    action: 周竞按住车门，沈临先把工具包举给他看。包的内衬留着一张纸大小的干印，边缘比外侧亮。
+    dialogue: 周竞：你搬走一张纸，不代表你同意补签。
+  - id: s06
+    scene: scene-2
+    location: dock
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 65
+      end: 66
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a2
+    action: 沈临把车钥匙丢进兜里。他看了眼排在后面的车，再把身体转向登记窗，声音故意放平。
+    dialogue: 沈临：我签的是到场。哪一联都可以给你看。
+  - id: s07
+    scene: scene-2
+    location: dock
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 66
+      end: 67
+    characters:
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a2
+    action: 许知微将手机里的两张签收图片并排翻给沈临。沈临把其中一张推远一点，直到自己能看清下方的丝印。
+    dialogue: 沈临：东岸机房？我这些年填的都是东岸泵房。

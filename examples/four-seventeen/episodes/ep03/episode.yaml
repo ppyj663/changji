@@ -1,0 +1,19 @@
+id: ep03
+number: 3
+name: 折进去的名字
+description: 所谓已办结的报表牵出一份被折进封面里的居民投诉。顾遥要求看到原件。
+characters:
+  - qiao
+  - xu
+  - cheng
+  - gu
+locations:
+  - archive
+  - walkway
+props:
+  - slip
+  - log
+timeline:
+  start: 30
+  end: 42
+  track: main

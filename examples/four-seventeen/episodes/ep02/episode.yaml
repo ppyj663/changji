@@ -1,0 +1,19 @@
+id: ep02
+number: 2
+name: 两次开门
+description: 设备间留下的进水高度，对不上工单上的处置完成时间。周竞交出自己的巡检牌。
+characters:
+  - xu
+  - zhou
+  - shen
+  - yan
+locations:
+  - pump
+  - dock
+props:
+  - tag
+  - card
+timeline:
+  start: 15
+  end: 27
+  track: main

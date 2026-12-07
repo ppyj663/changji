@@ -1,0 +1,20 @@
+id: ep07
+number: 7
+name: 只准封一次
+description: 原件封存时出现第二枚封条，许知微终于确认当天签字的工位。
+characters:
+  - qiao
+  - xu
+  - cheng
+  - yan
+locations:
+  - archive
+  - lobby
+props:
+  - receipt
+  - seal
+  - log
+timeline:
+  start: 90
+  end: 102
+  track: main

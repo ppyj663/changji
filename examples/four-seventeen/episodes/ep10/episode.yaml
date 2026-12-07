@@ -1,0 +1,26 @@
+id: ep10
+number: 10
+name: 留白的分钟
+description: 真相公示前，八个人最后一次对照原件和当事人说明。全剧在新的夜班开始时收束。
+characters:
+  - qiao
+  - cheng
+  - xu
+  - gu
+  - lu
+  - shen
+  - yan
+  - zhou
+locations:
+  - archive
+  - lobby
+props:
+  - receipt
+  - slip
+  - seal
+  - log
+  - board
+timeline:
+  start: 135
+  end: 147
+  track: main

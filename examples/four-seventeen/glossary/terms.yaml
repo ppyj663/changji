@@ -1,0 +1,14 @@
+terms:
+  - preferred: 河岸中心客服台
+    variants:
+      - 交接大厅
+      - 河岸接待台
+  - preferred: 东岸泵房
+    variants:
+      - 东岸机房
+  - preferred: 临江片区
+    variants:
+      - 临江工区
+  - preferred: 访客登记时段
+    variants:
+      - 探访时段

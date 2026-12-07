@@ -5,6 +5,7 @@ import { sortDiagnostics } from './diagnostics.js';
 
 export { findProjectRoot, loadConfig, loadEpisode, loadProject, ProjectError } from './load.js';
 export { sortDiagnostics } from './diagnostics.js';
+export { parseScreenplay, ScreenplayError } from './screenplay.js';
 export { isCardSource, isMarkdownSource, isYamlSource, sourceLayout } from './source-layout.js';
 
 export function unknownRules(config: ProjectConfig, rules: readonly Rule[]): Diagnostic[] {

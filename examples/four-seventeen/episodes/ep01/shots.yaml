@@ -1,0 +1,139 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: lobby
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 0
+      end: 1
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: &a1
+      - receipt
+      - log
+    action: 严春把两把伞的标签翻到同一面。许知微等他忙完，才把客诉录音停在“什么时候算恢复”那一句。
+    dialogue: 许知微：她问的是家里能不能开阀，不是谁接的投诉。
+  - id: s02
+    scene: scene-1
+    location: lobby
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 1
+      end: 2
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a1
+    action: 严春从抽屉里捞出防水回执袋。许知微斜举到灯下，蓝色印迹一枚压着另一枚，日期却完全相同。
+    dialogue: 严春：三张纸是一次拿来的，章是我盖的。
+  - id: s03
+    scene: scene-1
+    location: lobby
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 2
+      end: 3
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+        appearance:
+          发型: 齐肩烫卷发
+    props:
+      - log
+    action: 许知微沿蓝脊交接簿找到同一工单号，指尖停在凌晨四点十七分。交接大厅里没有人答话，冰箱的压缩机突然停了。
+    dialogue: 许知微：那时候东岸泵房的门还开不了。
+  - id: s04
+    scene: scene-1
+    location: lobby
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 3
+      end: 4
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 奶白色风衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props:
+      - receipt
+      - log
+    action: 严春接过放大镜，把印在纸背的小字念了一遍。许知微不挪开手，等他看清签字栏。
+    dialogue: 严春：这里写的是你的名字。
+  - id: s05
+    scene: scene-2
+    location: walkway
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 4
+      end: 5
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: &a2
+      - receipt
+    action: 周竞反手把通往地下的钥匙收进口袋。他看向许知微手中的防水回执袋，站在她能收回袋子的距离。
+    dialogue: 周竞：我没替你签。我连那层都没进去。
+  - id: s06
+    scene: scene-2
+    location: walkway
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 5
+      end: 6
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a2
+    action: 许知微把袋口向内折，隔着半透明塑料指出那一行。周竞没接，先去按了两下连廊旁的呼叫铃。
+    dialogue: 许知微：那我上周发给你的签名样张，给过谁？
+  - id: s07
+    scene: scene-2
+    location: walkway
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 6
+      end: 7
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a2
+    action: 铃响第二声，设备间门的指示灯仍灭着。周竞在台阶最干的一角蹲下，用指尖比出门缝的高度。
+    dialogue: 周竞：先陪我看水印。有人等它干了，才敢进门。

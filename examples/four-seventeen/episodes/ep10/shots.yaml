@@ -1,0 +1,152 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: archive
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 135
+      end: 136
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a1
+      - receipt
+      - slip
+      - seal
+    action: 乔楠举起封袋，许知微核对白色封条的签名。程漪将修订版的打印序号对照底联纸逐位读出。
+    dialogue: 程漪：原件由档案室保管。公开稿能查到复核编号。
+  - id: s02
+    scene: scene-1
+    location: archive
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 136
+      end: 137
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props:
+      - receipt
+      - slip
+      - seal
+      - tag
+    action: 顾遥把报告翻到第一次呼叫，默读几遍。程漪停下翻页的手，直到顾遥自己用笔圈住时间。
+    dialogue: 顾遥：我确认打过电话。确切分钟没有原始记录，就留空。
+  - id: s03
+    scene: scene-1
+    location: archive
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 137
+      end: 138
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props: *a1
+    action: 陆衡把他签过的说明与承包商到场记录分别放进纸夹。乔楠从一旁插入一页“更正原因”，沈临在边上逐项打勾。
+    dialogue: 乔楠：补录也进档。这样后来的人才能看见错是怎样进去的。
+  - id: s04
+    scene: scene-1
+    location: archive
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 138
+      end: 139
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: *a1
+    action: 许知微把防水回执袋竖在灯下拍最后一张，镜头扫到顾遥盖住住址的掌心就收回。顾遥把两份审阅意见一并交给她。
+    dialogue: 许知微：签收时间写今天，故事发生在那一晚。分开留着。
+  - id: s05
+    scene: scene-2
+    location: lobby
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 139
+      end: 140
+    characters:
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: &a2
+      - log
+      - board
+    action: 周竞把两枚夜班磁片移到磁吸排班板的头一行。严春将未完成的阀门复测写在蓝脊交接簿的空格里。
+    dialogue: 严春：写我接过，不写我做完。两处都留名字。
+  - id: s06
+    scene: scene-2
+    location: lobby
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 140
+      end: 141
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: *a2
+    action: 客服铃响起，严春回手翻到一张新页。顾遥把收件联向边上推，让许知微在台灯下看清她写的时间。
+    dialogue: 顾遥：刚才我从河岸接待台过来。请留下探访时段，以后好找。
+  - id: s07
+    scene: scene-2
+    location: lobby
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 141
+      end: 142
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a2
+    action: 许知微把新页上的时间念了一遍。严春按响准备接班的小铃；台面已经收空，角上只有一小道不会擦掉的旧压痕。
+    dialogue: 许知微：先告诉我，哪一件是眼下最急的？

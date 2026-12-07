@@ -1,5 +1,24 @@
 # 从建档到审片
 
+## 最快路径：导入普通剧本
+
+如果你手里已经有中文剧本或分镜稿，不必先手写 YAML：
+
+```sh
+changji import ./examples/scripts/凌晨四点十七分.md ./my-show
+changji check ./my-show
+changji report ./my-show
+```
+
+`import` 会识别「第 N 集」、场次、角色台词、【镜头】、△动作，以及简化 Fountain 场景标题。导入后可再 `add` / `fix` 补外观锁和词表。
+
+想直接体验「乱稿被查出来」的打击力，可对门面示例运行：
+
+```sh
+changji check ./examples/four-seventeen
+```
+
+---
 ## 建立项目与设定
 
 ```sh

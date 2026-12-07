@@ -1,0 +1,18 @@
+id: ep06
+number: 6
+name: 离线的十四分钟
+description: 顾遥追查货梯实际停运的区间，程漪找到挂钟与报表对不上之处。
+characters:
+  - gu
+  - cheng
+  - zhou
+  - lu
+locations:
+  - lift
+  - meeting
+props:
+  - board
+timeline:
+  start: 72
+  end: 87
+  track: main

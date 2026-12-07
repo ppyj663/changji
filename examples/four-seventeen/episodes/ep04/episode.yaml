@@ -1,0 +1,20 @@
+id: ep04
+number: 4
+name: 经理的投影
+description: 陆衡宣布停查，程漪用排班板上的缺口把会议从口头辩解拖回现场。
+characters:
+  - lu
+  - cheng
+  - xu
+  - yan
+  - gu
+locations:
+  - meeting
+  - lobby
+props:
+  - board
+  - log
+timeline:
+  start: 45
+  end: 57
+  track: main

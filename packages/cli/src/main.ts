@@ -8,6 +8,7 @@ import type { Platform, Project, RuleSetting } from '@changji/types';
 import { runCheck, showDiagnostics } from './check.js';
 import type { CheckOptions } from './check.js';
 import { CliError, initProject, writeExports } from './files.js';
+import { importScreenplay } from './import.js';
 import { doctorDiagnostics, registerProjectCommands } from './project-commands.js';
 import { projectReport } from './report.js';
 import { watchProject } from './watch.js';
@@ -103,6 +104,15 @@ program.command('init')
     console.log(`已初始化场记项目：${target}`);
     console.log(template === 'empty' ? '编辑 changji.yaml 开始写作。' : '可用 changji check "<项目路径>" 检查示例和练习诊断。');
   });
+
+program.command('import')
+  .description('从中文 Markdown、纯文本或简化 Fountain 剧本生成场记项目。')
+  .argument('<剧本文件>', '原始剧本路径')
+  .argument('[目标目录]', '默认在剧本旁创建 <文件名>-changji')
+  .option('--title <标题>', '覆盖推断的项目标题')
+  .option('--dry-run', '列出将生成的文件，不写入磁盘')
+  .option('--force', '备份并替换现有场记项目（目录自身不能含 .git）')
+  .action(importScreenplay);
 
 projectCommand('check', '检查项目格式、引用和连戏，显示位置及修复建议。', 'validate')
   .option('--strict', '有警告时也返回非零退出码')

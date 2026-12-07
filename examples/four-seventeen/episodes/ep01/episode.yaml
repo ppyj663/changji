@@ -1,0 +1,18 @@
+id: ep01
+number: 1
+name: 夜班回执
+description: 暴雨过后的夜班，一份正确盖章却过早签收的回执，被许知微从日常交接里拣了出来。
+characters:
+  - xu
+  - yan
+  - zhou
+locations:
+  - lobby
+  - walkway
+props:
+  - receipt
+  - log
+timeline:
+  start: 0
+  end: 12
+  track: main

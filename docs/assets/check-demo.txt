@@ -1,0 +1,91 @@
+[glossary.term_inconsistency] warn episodes/ep01/script.md:18:31 “交接大厅”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[character.appearance_drift] error episodes/ep01/shots.yaml:56:15 (shots[2].characters[0].appearance["发型"]) “许知微”的发型记作“齐肩烫卷发”，已记录为“齐耳黑色直发”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[prop.appear_disappear] warn episodes/ep01/shots.yaml:58:7 (shots[2].props) 道具“防水回执袋”在镜头 s03 中无故消失。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[glossary.term_inconsistency] warn episodes/ep01/shots.yaml:59:13 (shots[2].action) “交接大厅”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[continuity.clothing] warn episodes/ep01/shots.yaml:73:19 (shots[3].characters[0].clothing) “许知微”的服装从“深灰针织马甲和白衬衣”变成了“奶白色风衣”。
+  修复建议：沿用当前场次的服装和妆容，或在发生变化的镜头填写 changeReason。
+[prop.appear_disappear] warn episodes/ep01/shots.yaml:78:9 (shots[3].props[0]) 道具“防水回执袋”突然出现在镜头 s04。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[shot.framing_jump] warn episodes/ep02/shots.yaml:26:14 (shots[1].framing) 镜头 s01（全景）到 s02（大特写）跨了 4 档。
+  修复建议：考虑插入过渡镜头，或在有意跳切时用 cutReason 说明。可在场记配置中调整步数和越轴检查。
+[shot.framing_jump] warn episodes/ep02/shots.yaml:27:18 (shots[1].cameraAngle) 镜头 s01 到 s02 由轴线左侧直接切到轴线右侧。
+  修复建议：考虑插入过渡镜头，或在有意跳切时用 cutReason 说明。可在场记配置中调整步数和越轴检查。
+[character.appearance_drift] error episodes/ep02/shots.yaml:39:15 (shots[1].characters[1].appearance["眼镜"]) “周竞”的眼镜记作“透明圆框眼镜”，已记录为“黑色方框眼镜”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[character.name_inconsistency] warn episodes/ep02/shots.yaml:112:15 (shots[5].characters[0].name) “沈林”未登记为角色“沈临”的姓名或别名。
+  修复建议：使用角色卡中的正式姓名或已登记别名，并在各镜头保持同一种标注。为不同角色分配不同的姓名和别名。
+[location.missing] warn episodes/ep02/shots.yaml:120:5 (shots[6].location) 场次“scene-2”已有地点标注，镜头 s07 缺少 location。
+  修复建议：核对镜头实际发生的地点，在 location 填入地点卡的 id，并在本集 locations 中登记。
+[prop.unregistered_mention] warn episodes/ep03/script.md:17:8 道具“绿色塑封夹”尚未建卡。
+  修复建议：在 props/ 创建道具卡，并把卡片 ID 加入本集的 props 清单。正文可用【道具：道具名称】明确标注。
+[glossary.term_inconsistency] warn episodes/ep03/script.md:21:10 “交接大厅”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[character.appearance_drift] error episodes/ep03/shots.yaml:59:15 (shots[2].characters[1].appearance["标记"]) “程漪”的标记记作“左耳戴一对金耳环”，已记录为“右耳单枚银耳钉”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[glossary.term_inconsistency] warn episodes/ep03/shots.yaml:62:15 (shots[2].dialogue) “交接大厅”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[dialogue.orphan_speaker] warn episodes/ep03/shots.yaml:120:15 (shots[5].dialogue) 镜头 s06 的说话人“顾雅”不在本镜头或本集角色清单中。
+  修复建议：核对说话人的姓名、别名或角色 ID，并补充镜头角色或剧集角色。旁白可标为“旁白”。
+[prop.appear_disappear] warn episodes/ep04/shots.yaml:42:7 (shots[1].props) 道具“磁吸排班板”在镜头 s02 中无故消失。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[prop.appear_disappear] warn episodes/ep04/shots.yaml:62:9 (shots[2].props[0]) 道具“磁吸排班板”突然出现在镜头 s03。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[timeline.conflict] error episodes/ep04/shots.yaml:72:14 (shots[3].storyTime.start) 镜头时间早于前序镜头 s03 的结束时间 50。
+  修复建议：修正故事时间的起止分钟和顺序。独立的剧集时间轨可设置不同的 timeline.track。
+[timeline.conflict] error episodes/ep04/shots.yaml:91:14 (shots[4].storyTime.start) 镜头时间早于前序镜头 s03 的结束时间 50。
+  修复建议：修正故事时间的起止分钟和顺序。独立的剧集时间轨可设置不同的 timeline.track。
+[character.name_inconsistency] warn episodes/ep04/shots.yaml:134:15 (shots[6].characters[0].name) 角色“许知微”此前在镜头卡标作“许知微”，此处写成“许工”。
+  修复建议：使用角色卡中的正式姓名或已登记别名，并在各镜头保持同一种标注。为不同角色分配不同的姓名和别名。
+[glossary.term_inconsistency] warn episodes/ep05/script.md:39:4 “东岸机房”应写作“东岸泵房”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[continuity.clothing] warn episodes/ep05/shots.yaml:35:19 (shots[1].characters[0].clothing) “沈临”的服装从“棕色维修背心”变成了“干净的浅蓝衬衫”。
+  修复建议：沿用当前场次的服装和妆容，或在发生变化的镜头填写 changeReason。
+[character.appearance_drift] error episodes/ep05/shots.yaml:56:15 (shots[2].characters[0].appearance["眼镜"]) “乔楠”的眼镜记作“黑色方框眼镜”，已记录为“透明圆框眼镜”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[continuity.clothing] warn episodes/ep05/shots.yaml:78:19 (shots[3].characters[1].clothing) “沈临”的服装从“干净的浅蓝衬衫”变成了“棕色维修背心”。
+  修复建议：沿用当前场次的服装和妆容，或在发生变化的镜头填写 changeReason。
+[glossary.term_inconsistency] warn episodes/ep05/shots.yaml:139:15 (shots[6].dialogue) “东岸机房”应写作“东岸泵房”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[prop.unregistered_mention] warn episodes/ep06/script.md:21:9 道具“折叠平板车”尚未建卡。
+  修复建议：在 props/ 创建道具卡，并把卡片 ID 加入本集的 props 清单。正文可用【道具：道具名称】明确标注。
+[location.undefined_in_shot] error episodes/ep06/shots.yaml:24:15 (shots[1].location) 镜头 s02 没有填写地点。
+  修复建议：为镜头填写 location，使用项目地点卡的 id 并在 episode.yaml 的 locations 中登记。
+[character.appearance_drift] error episodes/ep06/shots.yaml:93:15 (shots[4].characters[0].appearance["发型"]) “陆衡”的发型记作“盖住眉毛的湿刘海”，已记录为“侧分短发”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[prop.appear_disappear] warn episodes/ep07/shots.yaml:40:7 (shots[1].props) 道具“白色封条”在镜头 s02 中无故消失。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[dialogue.orphan_speaker] warn episodes/ep07/shots.yaml:42:15 (shots[1].dialogue) 镜头 s02 的说话人“档案组长”不在本镜头或本集角色清单中。
+  修复建议：核对说话人的姓名、别名或角色 ID，并补充镜头角色或剧集角色。旁白可标为“旁白”。
+[prop.appear_disappear] warn episodes/ep07/shots.yaml:59:12 (shots[2].props[1]) 道具“白色封条”突然出现在镜头 s03。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[character.appearance_drift] error episodes/ep07/shots.yaml:118:15 (shots[5].characters[1].appearance["标记"]) “严春”的标记记作“左手戴黑色尾戒”，已记录为“右手戴银戒”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[shot.missing_action] warn episodes/ep08/shots.yaml:22:5 (shots[1].action) 镜头 s02 尚未填写动作或画面描述。
+  修复建议：在 action 写明这一镜中能看到的动作、画面或有意保留的静止状态。
+[character.appearance_drift] error episodes/ep08/shots.yaml:39:15 (shots[1].characters[1].appearance["发型"]) “顾遥”的发型记作“金棕齐肩波浪”，已记录为“深棕双股辫”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[glossary.term_inconsistency] warn episodes/ep09/script.md:17:10 “临江工区”应写作“临江片区”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[location.undefined_in_shot] error episodes/ep09/shots.yaml:104:15 (shots[5].location) 镜头 s06 的地点“west-door”没有对应资料卡。
+  修复建议：为镜头填写 location，使用项目地点卡的 id 并在 episode.yaml 的 locations 中登记。
+[character.appearance_drift] error episodes/ep09/shots.yaml:116:15 (shots[5].characters[0].appearance["标记"]) “沈临”的标记记作“左手虎口有旧烫痕”，已记录为“右手虎口有旧烫痕”。
+  修复建议：统一 appearanceLock 和镜头 appearance 的属性名与描述。临时服装和妆容写入各自的字段。
+[glossary.term_inconsistency] warn episodes/ep10/script.md:35:8 “河岸接待台”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[glossary.term_inconsistency] warn episodes/ep10/script.md:35:19 “探访时段”应写作“访客登记时段”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[episode.missing_refs] error episodes/ep10/shots.yaml:47:9 (shots[1].props[3]) 道具“tag”尚未列入本集的 props 清单。
+  修复建议：修正字段里的 id 或补齐实体卡，并在 episode.yaml 的对应清单中登记镜头引用。
+[prop.appear_disappear] warn episodes/ep10/shots.yaml:47:9 (shots[1].props[3]) 道具“铝制巡检牌”突然出现在镜头 s02。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[prop.appear_disappear] warn episodes/ep10/shots.yaml:69:12 (shots[2].props) 道具“铝制巡检牌”在镜头 s03 中无故消失。
+  修复建议：核对镜头的 props。确有变化时在当前镜头 propChanges 中记录 enter 或 exit，并写明 reason。
+[glossary.term_inconsistency] warn episodes/ep10/shots.yaml:133:15 (shots[5].dialogue) “探访时段”应写作“访客登记时段”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+[glossary.term_inconsistency] warn episodes/ep10/shots.yaml:133:15 (shots[5].dialogue) “河岸接待台”应写作“河岸中心客服台”。
+  修复建议：替换为诊断消息中的推荐词。若写法应保留，调整 glossary/terms.yaml。
+检查完成：13 个错误，32 个警告，0 条提示。

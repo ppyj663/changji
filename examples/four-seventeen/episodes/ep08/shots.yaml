@@ -1,0 +1,137 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: lobby
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 105
+      end: 106
+    characters:
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a1
+      - log
+    action: 严春捏住听筒线靠近插头的地方，向许知微示意漏掉哪一声。许知微顺着他目光按下录音回放。
+    dialogue: 严春：她第一句叫我先找个人。后来才说梯子停了。
+  - id: s02
+    scene: scene-1
+    location: lobby
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 106
+      end: 107
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+        appearance:
+          发型: 金棕齐肩波浪
+    props: *a1
+    dialogue: 顾遥：我不希望她的名字上墙。我来确认是我说的这句话。
+  - id: s03
+    scene: scene-1
+    location: lobby
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 107
+      end: 108
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a1
+    action: 顾遥沿着新修订稿的行距挪动笔尖，划掉了“用户称物品受困”。许知微把蓝脊交接簿调转到同一个方向。
+    dialogue: 顾遥：就写住户请求联系送药员。人和药要分开记。
+  - id: s04
+    scene: scene-1
+    location: lobby
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 108
+      end: 109
+    characters:
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: *a1
+    action: 严春在旁边要补一句，见顾遥用手挡住复写纸便止住。他把话机移到自己一侧，从正面看向顾遥。
+    dialogue: 严春：那通电话之后我去的货梯前室。我能写一份签名说明。
+  - id: s05
+    scene: scene-2
+    location: lift
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 109
+      end: 110
+    characters:
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props:
+      &a2 []
+    action: 沈临把窄条展开，将清晨的签收序号和到场序号放到一起。周竞看清两张打印纸的缺色在同一列。
+    dialogue: 沈临：我可以接受复核，别给我补上没跑过的一趟。
+  - id: s06
+    scene: scene-2
+    location: lift
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 110
+      end: 111
+    characters:
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a2
+    action: 周竞把序号抄在便笺上，许知微在旁边记下他们现在查看的是副本。前室的挂钟一整格走完。
+    dialogue: 周竞：主系统重放也只会按写入顺序排。我们要交现场顺序。
+  - id: s07
+    scene: scene-2
+    location: lift
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 116
+      end: 117
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: *a2
+    action: 顾遥站在复开的货梯门前等一趟空车。许知微把新说明折起一角，留出可让顾遥再次签阅的位置。
+    dialogue: 顾遥：先给夜班看。下次关门之前他们得知道要问什么。

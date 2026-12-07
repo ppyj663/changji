@@ -1,0 +1,137 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: pump
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 15
+      end: 16
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: &a1
+      - tag
+    action: 周竞把铝制巡检牌背面伸向许知微，斜痕顶着进水线。她退半步，让门框和墙角同时入画。
+    dialogue: 周竞：亮的是这盏应急灯。我没说那会儿门已经打开。
+  - id: s02
+    scene: scene-1
+    location: pump
+    duration: 12
+    framing: 大特写
+    cameraAngle: 轴线右侧
+    storyTime:
+      start: 16
+      end: 17
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+        appearance:
+          眼镜: 透明圆框眼镜
+    props: *a1
+    action: 许知微擦掉镜片上凝结的水汽。周竞把巡检牌翻到正面，冲印的编号卡在她指间的一小片光里。
+    dialogue: 许知微：你说四点二十八才进去。那四点十七是谁的时间？
+  - id: s03
+    scene: scene-1
+    location: pump
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 17
+      end: 18
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+    props: *a1
+    action: 设备间里扇门一直开着，门后的旧锁横在地上。许知微看清锁舌上没有新擦痕，蹲下拍了一张照片。
+    dialogue: 周竞：不要拍进门的人，先拍门是往哪边开的。
+  - id: s04
+    scene: scene-1
+    location: pump
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 18
+      end: 19
+    characters:
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props: *a1
+    action: 沈临提着空工具包站在外侧水印前。他用包底压掉门口一滴水，终于踏进来半只脚。
+    dialogue: 沈临：换锁的事我接过电话。四点十七，我还在西门。
+  - id: s05
+    scene: scene-2
+    location: dock
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 19
+      end: 20
+    characters:
+      - id: zhou
+        name: 周竞
+        clothing: 藏蓝工装夹克
+      - id: shen
+        name: 沈临
+        clothing: 棕色维修背心
+    props: &a2
+      - card
+    action: 沈临在登记窗前亮出红边访客证。周竞把访客登记向后翻一页，同一编号前一晚也出现过。
+    dialogue: 周竞：证可以连用，字总得自己签吧。
+  - id: s06
+    scene: scene-2
+    location: dock
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 20
+      end: 21
+    characters:
+      - id: shen
+        name: 沈林
+        clothing: 棕色维修背心
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a2
+    action: 严春挪过铰链松动的台灯。沈临用铅笔描了描签名边缘，灯光一下照出纸背的浅坑。
+    dialogue: 沈临：第一行像我的字，第二行我见都没见过。
+  - id: s07
+    scene: scene-2
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 21
+      end: 22
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a2
+    action: 许知微把两个签名拍在同一张照片里。严春合上登记页时，贴在窗内的访客证登记时段被纸角带得轻轻抖了一下。
+    dialogue: 严春：把出门那栏也拍进去。那天我没收回这张证。

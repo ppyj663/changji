@@ -1,0 +1,19 @@
+id: ep08
+number: 8
+name: 第一次报的是人
+description: 严春还原报修前的电话，顾遥把药品滞留与维修延期一起写进修订稿。
+characters:
+  - yan
+  - xu
+  - gu
+  - zhou
+  - shen
+locations:
+  - lobby
+  - lift
+props:
+  - log
+timeline:
+  start: 105
+  end: 117
+  track: main

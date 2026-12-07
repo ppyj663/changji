@@ -1,111 +1,123 @@
-# 场记 / changji 0.2.1
+﻿# 场记 / changji
 
-场记是面向长篇文字、剧本和短剧的离线 CLI。用 Markdown 写剧本，用 YAML 管理资料卡和镜头，再用 16 条规则检查外观、对白、时间线、地点、道具、剪辑接续和设定完整性。检查结果带文件位置和中文建议，可在终端、CI 和 VS Code 的“问题”面板查看。
+**把一份普通剧本丢进去，立刻看见连戏问题。**
 
-## 安装
+场记是本地优先的命令行工具。它把角色、道具、词表和分镜收成 Git 友好的文件夹，然后像场记员一样核对：谁的发型变了、钥匙怎么凭空出现、同一时间线怎么倒着走、剧本里的叫法为什么前后不一。
 
-需要 Node.js 22.13 或更新版本。源码工作区使用 pnpm 12.18.0。
+不联网。不强迫你手写一堆 YAML 才能开始——先 `import` 再 `check`。
 
-```sh
-pnpm install --frozen-lockfile
-pnpm build
-node packages/cli/bin/changji.js --help
-```
+---
 
-从源码构建的 CLI 可直接用 `node packages/cli/bin/changji.js` 运行。以下示例使用 `changji` 命令，若希望在任意目录调用，可在仓库根目录打包后安装。
+## 一眼看懂
 
-```sh
-pnpm --filter @changji/cli pack --pack-destination ./dist
-npm install --global ./dist/changji-cli-0.2.1.tgz
-changji --version
-```
-
-## 从示例开始
-
-```sh
-changji init ./my-show --template night-shift
-changji check ./my-show --format json
-changji fix ./my-show --dry-run
-changji fix ./my-show --yes
-changji check ./my-show --strict
-changji report ./my-show --out exports/report.md
-changji export ./my-show --platform all --shot-list --characters-lock
-```
-
-| 模板 | 内容 | 首次检查 |
-| --- | --- | --- |
-| `night-shift`（默认） | 《夜班便利店》，雨夜里的一张旧小票。2 集、8 个镜头、44 秒。 | 1 个外观错误和 1 个词表警告，均可用 `fix` 修复。 |
-| `orbital-repair` | 《轨道维修工》，即将退役的空间站收到失联拖船的识别信号。2 集、8 个镜头、45 秒。 | 2 个警告，分别是词表变体和镜头对白的说话人错字。 |
-| `empty` | 空项目骨架，可用 `--empty` 快捷创建。 | 3 条设定页待补提示。 |
-
-[夜班便利店](examples/night-shift/) · [轨道维修工](examples/orbital-repair/) · [从零写一集](docs/first-episode.md)
-
-## 管理项目
-
-```sh
-changji init ./new-show --empty
-changji add character lin --project ./new-show --name 林乔 --alias 小乔 --appearance "发型=齐耳黑色直发"
-changji add location shop --project ./new-show --name 便利店
-changji add prop receipt --project ./new-show --name 旧小票
-changji add glossary 热柜 热饮柜 --project ./new-show
-changji add episode ep01 --project ./new-show --title "最后一位顾客"
-changji add shot ep01 --project ./new-show --duration 5 --framing 中景 --action "自动门缓缓打开。"
-changji show episode ep01 --project ./new-show
-```
-
-`add episode` 建立剧集资料、Markdown 剧本和镜头清单。`add shot` 与 `generate shots` 沿用本集的镜头布局，生成可直接编辑的卡片。填写地点卡并更新本集引用后，运行 `check` 核对草稿。`doctor` 检查软件环境、结构、缺失的设定和空剧集。
-
-`changji watch ./new-show` 会在源文件变化后自动复查。`report` 生成包含角色、分集时长和当前诊断的中文 Markdown。从项目目录或其子目录调用时可省略项目路径。[命令手册](docs/commands.md) · [从建档到导出的工作流](docs/workflow.md)
-
-## 项目文件
+仓库里的门面示例是十集乱稿 **《凌晨四点十七分》**：8 个角色、70 个镜头、故意埋下外观漂移、名字写错、道具进出、时间线冲突、词表混用等真实问题。
 
 ```text
-my-show/
-  changji.yaml
-  bible/
-    synopsis.md
-    world.md
-    style.md
-  characters/
-  locations/
-  props/
-  glossary/terms.yaml
-  episodes/
-    ep01/
-      episode.yaml
-      script.md
-      shots.yaml
-    ep02/
-      episode.yaml
-      script.md
-      shots/
-        01.yaml
-  exports/
+PS> changji check .\examples\four-seventeen
+检查完成：13 个错误，32 个警告，0 条提示。
 ```
 
-资料卡支持 YAML 与带 YAML 前置元数据的 Markdown。镜头按清单顺序或文件名顺序读取，项目源文件可用 Git 查看版本差异。[项目格式](docs/project-format.md) · [检查规则](docs/rules.md) · [自动修复](docs/fix.md)
+![changji check 终端演示](docs/assets/check-demo.png)
 
-## 导出与编辑器
+完整输出见 [`docs/assets/check-demo.txt`](docs/assets/check-demo.txt)。下面是摘录：
 
-`export` 可为即梦、可灵、小云雀和豆包生成 Markdown 或 JSON 提示词包，同时导出分镜 CSV 和独立角色锁定卡。固定外观来自角色卡，镜头可补充服装、妆容、机位和接续说明。CLI 与扩展都在本机工作。[导出格式](docs/exports.md)
-
-VS Code 扩展会高亮项目 YAML，并在打开项目或保存后刷新“问题”面板。需要 VS Code 1.90+、Node.js 22.13+，本地打包需要 Python 3。以下命令在仓库根目录运行。
-
-```sh
-pnpm build
-npm --prefix extensions/vscode run package
-code --install-extension ./extensions/vscode/dist/changji-language-0.2.1.vsix
+```text
+[character.appearance_drift] error episodes/ep01/shots.yaml
+  “许知微”的发型记作“齐肩烫卷发”，已记录为“齐耳黑色直发”。
+[prop.appear_disappear] warn episodes/ep01/shots.yaml
+  道具“防水回执袋”在镜头 s03 中无故消失。
+[character.name_inconsistency] warn episodes/ep02/shots.yaml
+  “沈林”未登记为角色“沈临”的姓名或别名。
+[timeline.conflict] error ...
+[glossary.term_inconsistency] warn ...
+  “交接大厅”应写作“河岸中心客服台”。
 ```
 
-也可在“扩展”视图菜单选择“从 VSIX 安装…”，打开 `extensions/vscode/dist/changji-language-0.2.1.vsix`。`dist/` 中的包由上述命令生成并由 Git 忽略。[扩展运行说明](extensions/vscode/README.md)
+---
 
-## 开发
+## 安装（Windows，一两步）
 
-```sh
+需要已安装 **Node.js 22.13+**。在仓库根目录打开 PowerShell：
+
+```powershell
+git clone https://github.com/ppyj663/changji.git
+cd changji
+.\install.ps1
+```
+
+脚本会检查 Node、安装依赖、构建，并把 `changji` 放进用户 PATH（新开终端后可直接用）。当前会话也可立即：
+
+```powershell
+& "$env:LOCALAPPDATA\changji\bin\changji.cmd" --version
+```
+
+源码目录里还可以直接：
+
+```powershell
+.\bin\changji.cmd --help
+```
+
+> 开发构建（`pnpm install` / `pnpm build`）见文末。没有做 npm 发布。
+
+---
+
+## 快速开始：导入 → 检查
+
+```powershell
+changji import .\examples\scripts\凌晨四点十七分.md .\my-show
+changji check .\my-show
+changji report .\my-show
+```
+
+`import` 读中文 Markdown / 纯文本 / 简化 Fountain（场次、角色：台词、【镜头】、△动作、INT./EXT. 等），自动生成角色卡、剧集和镜头骨架。
+
+想直接看「埋雷」后的打击力：
+
+```powershell
+changji check .\examples\four-seventeen
+changji stats .\examples\four-seventeen
+```
+
+小示例仍保留：`examples/night-shift`（《夜班便利店》）、`examples/orbital-repair`（《轨道维修工》）。
+
+---
+
+## 常用命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `import <剧本> [目录]` | 从普通剧本生成场记项目 |
+| `check [路径]` | 连戏 / 一致性检查（`--format json`） |
+| `fix [路径]` | 预览或应用安全修复（默认 dry-run，`--yes` 写入） |
+| `export [路径]` | 导出即梦 / 可灵 / 小云雀 / 豆包提示词 |
+| `watch [路径]` | 保存后自动复查 |
+| `report [路径]` | 中文 Markdown 项目报告 |
+| `add` / `generate` / `show` | 增补角色、剧集、镜头、道具、地点、词表 |
+| `init -t night-shift\|orbital-repair\|empty` | 从模板脚手架 |
+| `doctor` / `stats` / `rules` | 环境体检、时长统计、规则清单 |
+
+完整说明：[命令手册](docs/commands.md) · [导入与工作流](docs/workflow.md) · [规则手册](docs/rules.md) · [项目格式](docs/project-format.md)
+
+---
+
+## 它检查什么
+
+内置十多条可开关规则，例如：外观漂移、名字不一致、时间线冲突、道具进出、词表统一、景别跳切、对白说话人、未登记道具提及、地点遗漏、服装跳变等。每条诊断带错误码、文件位置和中文修复建议。
+
+---
+
+## 开发构建
+
+```powershell
+pnpm install
 pnpm build
 pnpm test
 pnpm typecheck
-pnpm lint
+node .\packages\cli\dist\index.js --help
 ```
 
-[架构](docs/architecture.md) · [贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md) · [MIT 许可](LICENSE)
+VS Code 扩展骨架在 `extensions/vscode/`，可本地打包 VSIX（见扩展 README）。
+
+## 许可
+
+MIT

@@ -1,0 +1,141 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: meeting
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 45
+      end: 46
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a1
+      - board
+    action: 陆衡把投影停在“回执已签收”一栏。他等许知微坐稳，才把所有人的讲话时间压到两分钟以内。
+    dialogue: 陆衡：把补签问题写进月报，这一单今天归档。
+  - id: s02
+    scene: scene-1
+    location: meeting
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 46
+      end: 47
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+    props:
+      []
+    action: 程漪把磁吸排班板立到桌上。夜班的两枚磁片并排卡进同一个槽，却空着巡检位置。
+    dialogue: 程漪：你说都做过。请把做巡检的人放到四点那一格。
+  - id: s03
+    scene: scene-1
+    location: meeting
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 49
+      end: 50
+    characters:
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props:
+      - board
+    action: 陆衡的手越过最近一列，停在最后一个没挪动的磁片上。许知微把投影遥控器转向桌面，屏幕暗下来。
+    dialogue: 许知微：那一格写的是我，可那晚我在客服台。
+  - id: s04
+    scene: scene-1
+    location: meeting
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 48
+      end: 49
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: lu
+        name: 陆衡
+        clothing: 深绿条纹长袖
+    props: *a1
+    action: 程漪把排班板转向旁听席。陆衡稍微侧身，半只手停在膝盖上，没再去碰磁片。
+    dialogue: 陆衡：夜班只剩三个人。找一个人签，就得有人替他的班。
+  - id: s05
+    scene: scene-2
+    location: lobby
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 49
+      end: 50
+    characters:
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a2
+      - log
+    action: 严春掀起蓝脊交接簿的封皮，把新旧两页贴着灯看。许知微按住布带，防止它滑回当天那一页。
+    dialogue: 严春：签过的有人补记，没签的也有人补记，美工一做就都一样。
+  - id: s06
+    scene: scene-2
+    location: lobby
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 50
+      end: 51
+    characters:
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a2
+    action: 顾遥把盖好日期的联系单递给严春，问他该给谁存一份。严春从窗口里面抽出一个空托盘。
+    dialogue: 顾遥：这次给我一份手写的。别说等系统发通知。
+  - id: s07
+    scene: scene-2
+    location: lobby
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 51
+      end: 52
+    characters:
+      - id: xu
+        name: 许工
+        clothing: 深灰针织马甲和白衬衣
+      - id: gu
+        name: 顾遥
+        clothing: 卡其色防雨外套
+    props: *a2
+    action: 许知微在收件联背面写下收到时间，请顾遥把手机举到纸上方。窗口灯从签字处扫过。
+    dialogue: 许知微：现在是下午三点零六。你看着我写的。

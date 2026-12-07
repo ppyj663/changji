@@ -1,0 +1,140 @@
+shots:
+  - id: s01
+    scene: scene-1
+    location: archive
+    duration: 9
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 90
+      end: 91
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a1
+      - receipt
+      - seal
+    action: 乔楠取下压着防水回执袋的一枚镇纸。许知微沿白色封条走向拍照，发现签名正好绕过袋口折角。
+    dialogue: 许知微：签完再折，和折完再签，会留不一样的边。
+  - id: s02
+    scene: scene-1
+    location: archive
+    duration: 12
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 91
+      end: 92
+    characters:
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props:
+      - receipt
+    action: 程漪把入柜表推到灯下。乔楠将另一枚拆下的纸条铺在旁边，让残留胶水在斜光里显形。
+    dialogue: 档案组长：档案柜这把锁才换过。昨天进过的名字都在门上。
+  - id: s03
+    scene: scene-1
+    location: archive
+    duration: 11
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 92
+      end: 93
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+    props: *a1
+    action: 许知微隔着桌角指出第一枚纸条上潦草的末笔。程漪把纸条用镊子压平，不让手指遮住起笔。
+    dialogue: 许知微：字是我的。签别的文件时，纸放在客服台同一块垫板上。
+  - id: s04
+    scene: scene-1
+    location: archive
+    duration: 8
+    framing: 特写
+    cameraAngle: 中性机位
+    storyTime:
+      start: 93
+      end: 94
+    characters:
+      - id: cheng
+        name: 程漪
+        clothing: 米白色西装
+      - id: qiao
+        name: 乔楠
+        clothing: 浅蓝宽松衬衫
+    props: *a1
+    action: 程漪用白色封条重新封住袋口，乔楠把两人签名写在纸带的不同侧。两人把完整画面一同交给许知微。
+    dialogue: 程漪：这次当面封。谁需要再看，登记开封，留一张新照片。
+  - id: s05
+    scene: scene-2
+    location: lobby
+    duration: 10
+    framing: 全景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 94
+      end: 95
+    characters:
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+    props: &a2
+      - log
+    action: 严春掀开桌垫。许知微用侧光照见垫板上的签名压印，另一道痕重叠在“收件人”标题偏左的位置。
+    dialogue: 严春：你签的是到货。垫板太薄，底下一起压过。
+  - id: s06
+    scene: scene-2
+    location: lobby
+    duration: 2
+    framing: 中景
+    cameraAngle: 轴线左侧
+    storyTime:
+      start: 95
+      end: 96
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+        appearance:
+          标记: 左手戴黑色尾戒
+    props: *a2
+    action: 许知微做了两次空中比划，将蓝脊交接簿的另一页移到同一位置。她手腕停在旧印旁边，没真正落笔。
+    dialogue: 许知微：报表上拿走的是字，留下的是这两层压痕。
+  - id: s07
+    scene: scene-2
+    location: lobby
+    duration: 9
+    framing: 近景
+    cameraAngle: 中性机位
+    storyTime:
+      start: 96
+      end: 97
+    characters:
+      - id: xu
+        name: 许知微
+        clothing: 深灰针织马甲和白衬衣
+      - id: yan
+        name: 严春
+        clothing: 咖色夹克
+    props: *a2
+    action: 严春把客服台的后门打开，愿意陪许知微当面按当晚的顺序走一遍。最外侧显示屏从绿字换成红色。
+    dialogue: 严春：先从第一通电话开始。那通不是报修。

@@ -1,5 +1,16 @@
 # 命令手册
 
+
+## import
+
+```sh
+changji import <剧本文件> [目标目录]
+changji import ./draft.md ./my-show --title "剧名" --dry-run
+changji import ./draft.md ./my-show --force
+```
+
+从中文 Markdown、纯文本或简化 Fountain 剧本生成场记项目。默认在剧本旁创建 `<文件名>-changji`。`--dry-run` 只列出将写入的文件；`--force` 可备份并替换已有场记项目（目录自身不能含 `.git`）。
+
 各级命令的 `--help` 均提供简体中文说明。`changji --version` 和 `changji -V` 显示 CLI 版本。示例假定已安装 `changji`，也可在仓库根目录用 `node packages/cli/bin/changji.js` 替代。
 
 ## 路径与命令

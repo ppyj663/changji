@@ -7,3 +7,7 @@ PROMPT*.txt
 codex-*.txt
 *.log
 exports/
+
+BUILD_NOTES.md
+_check-demo-raw.txt
+
