@@ -1,6 +1,6 @@
-# 场记 / changji 0.2.0
+# 场记 / changji 0.2.1
 
-场记是面向长篇文字、剧本和短剧的离线 CLI。用 Markdown 写剧本，用 YAML 管理资料卡和镜头，再用 14 条规则检查外观、对白、时间线、地点、道具和剪辑接续。检查结果带文件位置和中文建议，可在终端、CI 和 VS Code 的“问题”面板查看。
+场记是面向长篇文字、剧本和短剧的离线 CLI。用 Markdown 写剧本，用 YAML 管理资料卡和镜头，再用 16 条规则检查外观、对白、时间线、地点、道具、剪辑接续和设定完整性。检查结果带文件位置和中文建议，可在终端、CI 和 VS Code 的“问题”面板查看。
 
 ## 安装
 
@@ -16,7 +16,7 @@ node packages/cli/bin/changji.js --help
 
 ```sh
 pnpm --filter @changji/cli pack --pack-destination ./dist
-npm install --global ./dist/changji-cli-0.2.0.tgz
+npm install --global ./dist/changji-cli-0.2.1.tgz
 changji --version
 ```
 
@@ -28,6 +28,7 @@ changji check ./my-show --format json
 changji fix ./my-show --dry-run
 changji fix ./my-show --yes
 changji check ./my-show --strict
+changji report ./my-show --out exports/report.md
 changji export ./my-show --platform all --shot-list --characters-lock
 ```
 
@@ -35,7 +36,7 @@ changji export ./my-show --platform all --shot-list --characters-lock
 | --- | --- | --- |
 | `night-shift`（默认） | 《夜班便利店》，雨夜里的一张旧小票。2 集、8 个镜头、44 秒。 | 1 个外观错误和 1 个词表警告，均可用 `fix` 修复。 |
 | `orbital-repair` | 《轨道维修工》，即将退役的空间站收到失联拖船的识别信号。2 集、8 个镜头、45 秒。 | 2 个警告，分别是词表变体和镜头对白的说话人错字。 |
-| `empty` | 空项目骨架，可用 `--empty` 快捷创建。 | 等待填写剧本和资料卡。 |
+| `empty` | 空项目骨架，可用 `--empty` 快捷创建。 | 3 条设定页待补提示。 |
 
 [夜班便利店](examples/night-shift/) · [轨道维修工](examples/orbital-repair/) · [从零写一集](docs/first-episode.md)
 
@@ -44,14 +45,17 @@ changji export ./my-show --platform all --shot-list --characters-lock
 ```sh
 changji init ./new-show --empty
 changji add character lin --project ./new-show --name 林乔 --alias 小乔 --appearance "发型=齐耳黑色直发"
+changji add location shop --project ./new-show --name 便利店
+changji add prop receipt --project ./new-show --name 旧小票
+changji add glossary 热柜 热饮柜 --project ./new-show
 changji add episode ep01 --project ./new-show --title "最后一位顾客"
-changji add shot ep01 --project ./new-show --duration 5 --framing 中景
+changji add shot ep01 --project ./new-show --duration 5 --framing 中景 --action "自动门缓缓打开。"
 changji show episode ep01 --project ./new-show
 ```
 
 `add episode` 建立剧集资料、Markdown 剧本和镜头清单。`add shot` 与 `generate shots` 沿用本集的镜头布局，生成可直接编辑的卡片。填写地点卡并更新本集引用后，运行 `check` 核对草稿。`doctor` 检查软件环境、结构、缺失的设定和空剧集。
 
-从项目目录或其子目录调用时可省略项目路径。所有命令的参数、别名和退出码见[命令手册](docs/commands.md)。
+`changji watch ./new-show` 会在源文件变化后自动复查。`report` 生成包含角色、分集时长和当前诊断的中文 Markdown。从项目目录或其子目录调用时可省略项目路径。[命令手册](docs/commands.md) · [从建档到导出的工作流](docs/workflow.md)
 
 ## 项目文件
 
@@ -85,7 +89,15 @@ my-show/
 
 `export` 可为即梦、可灵、小云雀和豆包生成 Markdown 或 JSON 提示词包，同时导出分镜 CSV 和独立角色锁定卡。固定外观来自角色卡，镜头可补充服装、妆容、机位和接续说明。CLI 与扩展都在本机工作。[导出格式](docs/exports.md)
 
-VS Code 扩展支持离线打包和从 VSIX 安装。它会高亮项目 YAML，并在打开项目或保存后刷新“问题”面板。[扩展安装与开发运行](extensions/vscode/README.md)
+VS Code 扩展会高亮项目 YAML，并在打开项目或保存后刷新“问题”面板。需要 VS Code 1.90+、Node.js 22.13+，本地打包需要 Python 3。以下命令在仓库根目录运行。
+
+```sh
+pnpm build
+npm --prefix extensions/vscode run package
+code --install-extension ./extensions/vscode/dist/changji-language-0.2.1.vsix
+```
+
+也可在“扩展”视图菜单选择“从 VSIX 安装…”，打开 `extensions/vscode/dist/changji-language-0.2.1.vsix`。`dist/` 中的包由上述命令生成并由 Git 忽略。[扩展运行说明](extensions/vscode/README.md)
 
 ## 开发
 

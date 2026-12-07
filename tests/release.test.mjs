@@ -61,7 +61,9 @@ test('doctor 区分缺少设定、空剧本、无镜头和重复角色标识', a
 test('check 的 0、1、2 退出码适用于干净项目、结构错误和用法错误', async (t) => {
   const root = await tempDirectory(t);
   cli(['init', root, '--empty']);
-  assert.deepEqual(JSON.parse(cli(['check', root, '--format', 'json']).stdout), { diagnostics: [], summary: { error: 0, warn: 0, info: 0 } });
+  const { diagnostics, summary } = JSON.parse(cli(['check', root, '--format', 'json', '--strict']).stdout);
+  assert.deepEqual(summary, { error: 0, warn: 0, info: 3 });
+  assert.ok(diagnostics.every(({ code }) => code === 'bible.stub'));
   await writeFile(join(root, 'changji.yaml'), 'version: [\n');
   assert.equal(JSON.parse(cli(['check', root, '--format', 'json'], { status: 1 }).stdout).diagnostics[0].code, 'project.invalid_yaml');
   const invalid = cli(['check', root, '--format', 'yaml'], { status: 2 });

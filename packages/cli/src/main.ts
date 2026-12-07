@@ -1,12 +1,16 @@
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { Command, CommanderError } from 'commander';
 import { checkProject, findProjectRoot, getProjectStats, loadConfig, loadProject, ProjectError, sortDiagnostics, unknownRules } from '@changji/core';
 import { createPromptPackage, platformNames, PromptError, serializeCharactersLock, serializePromptPackage, serializeShotList } from '@changji/exporters';
 import { builtinRules } from '@changji/rules';
 import { platforms } from '@changji/types';
-import type { Diagnostic, Platform, Project, RuleSetting } from '@changji/types';
+import type { Platform, Project, RuleSetting } from '@changji/types';
+import { runCheck, showDiagnostics } from './check.js';
+import type { CheckOptions } from './check.js';
 import { CliError, initProject, writeExports } from './files.js';
 import { doctorDiagnostics, registerProjectCommands } from './project-commands.js';
+import { projectReport } from './report.js';
+import { watchProject } from './watch.js';
 
 declare const CHANGJI_VERSION: string;
 declare const CHANGJI_MINIMUM_NODE: string;
@@ -56,14 +60,6 @@ function projectCommand(name: string, description: string, alias?: string): Comm
   return command;
 }
 
-function showDiagnostics(diagnostics: readonly Diagnostic[]): void {
-  for (const issue of diagnostics) {
-    const { file, line, column, field } = issue.source;
-    const at = `${file}:${line}${column === undefined ? '' : `:${column}`}${field ? ` (${field})` : ''}`;
-    console.log(`[${issue.code}] ${issue.severity} ${at} ${issue.message}\n  修复建议：${issue.suggestion}`);
-  }
-}
-
 async function rootFor(path: string | undefined): Promise<string> {
   return path === undefined ? (await findProjectRoot()) ?? process.cwd() : resolve(path);
 }
@@ -94,10 +90,10 @@ function meetsMinimumVersion(version: string, minimum: string): boolean {
 }
 
 program.command('init')
-  .description('创建项目目录，默认放入《夜班便利店》示例。')
+  .description('在空目录中初始化项目，默认使用《夜班便利店》模板。')
   .argument('[路径]', '目标目录，省略时使用当前目录')
-  .option('--empty', '创建空项目骨架')
-  .option('-t, --template <模板>', '选择 night-shift、orbital-repair 或 empty')
+  .option('--empty', '等同于 --template empty')
+  .option('-t, --template <模板>', 'night-shift（夜班便利店）、orbital-repair（轨道维修工）或 empty（空骨架）')
   .action(async (path: string | undefined, options: { empty?: boolean; template?: string }) => {
     if (options.empty && options.template && options.template !== 'empty') {
       throw new CliError('init.conflicting_options', '--empty 不能与示例模板同时使用。');
@@ -111,24 +107,30 @@ program.command('init')
 projectCommand('check', '检查项目格式、引用和连戏，显示位置及修复建议。', 'validate')
   .option('--strict', '有警告时也返回非零退出码')
   .option('--format <format>', '诊断输出格式，可选 text 或 json，默认 text')
-  .action(async (path: string | undefined, options: { strict?: boolean; format?: string }) => {
-    const format = options.format ?? 'text';
-    if (format !== 'text' && format !== 'json') throw new CliError('check.invalid_format', '诊断格式应为 text 或 json。');
-    let diagnostics: Diagnostic[];
-    try {
-      diagnostics = checkProject(await getProject(path), builtinRules);
-    } catch (error) {
-      if (!(error instanceof ProjectError)) throw error;
-      diagnostics = sortDiagnostics(error.diagnostics);
-    }
-    const summary = { error: 0, warn: 0, info: 0 };
-    for (const issue of diagnostics) summary[issue.severity]++;
-    if (format === 'json') console.log(JSON.stringify({ diagnostics, summary }, null, 2));
+  .action(async (path: string | undefined, options: CheckOptions) => {
+    process.exitCode = await runCheck(await rootFor(path), options);
+  });
+
+projectCommand('watch', '检查项目并监视源文件，保存后自动复查。')
+  .option('--once', '只检查一次后退出，退出码与 check 相同')
+  .option('--strict', '有警告时也返回退出码 1')
+  .action(async (path: string | undefined, { once, strict }: { once?: boolean; strict?: boolean }) => {
+    const root = await rootFor(path);
+    process.exitCode = once ? await runCheck(root, { strict }) : await watchProject(root, strict === true);
+  });
+
+projectCommand('report', '生成包含项目概览、角色、分集时长和诊断摘要的中文 Markdown。')
+  .option('-o, --out <文件>', '输出文件，相对项目根目录或使用绝对路径，默认输出到终端')
+  .action(async (path: string | undefined, { out }: { out?: string }) => {
+    const project = await getProject(path);
+    const report = projectReport(project);
+    if (out === undefined) process.stdout.write(report);
     else {
-      showDiagnostics(diagnostics);
-      console.log(`检查完成：${summary.error} 个错误，${summary.warn} 个警告，${summary.info} 条提示。`);
+      if (!out.trim()) throw new CliError('report.invalid_output', '请为 --out 指定报告文件路径。');
+      const file = resolve(project.root, out);
+      await writeExports(dirname(file), new Map([[basename(file), report]]));
+      console.log(`已生成项目报告：${file}`);
     }
-    if (summary.error || (options.strict && summary.warn)) process.exitCode = 1;
   });
 
 projectCommand('doctor', '检查 Node.js 版本、项目文件布局和数据格式。')
@@ -256,6 +258,7 @@ function commanderMessage(error: CommanderError): string {
     case 'commander.unknownCommand': return `未知命令${argument}。`;
     case 'commander.unknownOption': return `未知选项${argument}。`;
     case 'commander.optionMissingArgument': return `选项${argument}缺少参数值。`;
+    case 'commander.missingMandatoryOptionValue': return `缺少必需选项${argument}。`;
     case 'commander.missingArgument': return `缺少必需参数${argument}。`;
     case 'commander.excessArguments': return '位置参数过多。';
     default: return '命令行参数有误。';

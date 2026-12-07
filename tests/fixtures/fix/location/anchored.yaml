@@ -1,0 +1,5 @@
+shots:
+  - {id: s01, duration: 4, framing: 中景, action: 开门, location: shop}
+  - &board {id: s02, duration: 4, framing: 近景, action: 抬头}
+  - {id: s03, duration: 4, framing: 中景, action: 转身, location: shop}
+reference: *board

@@ -2,8 +2,8 @@ import type { Command } from 'commander';
 import type { Diagnostic, Project } from '@changji/types';
 import { CliError } from './files.js';
 import { fixProject } from './fix.js';
-import { addCharacter, addEpisode, addShots, positiveInteger, requireEpisode } from './manage.js';
-import type { CharacterOptions, EpisodeOptions, ShotOptions } from './manage.js';
+import { addCard, addCharacter, addEpisode, addGlossary, addShots, positiveInteger, requireEpisode } from './manage.js';
+import type { CardOptions, CharacterOptions, EpisodeOptions, ShotOptions } from './manage.js';
 
 const projectOption = '项目根目录，省略时从当前目录向上查找';
 const collect = (value: string, previous: string[]): string[] => [...previous, value];
@@ -22,7 +22,7 @@ function shotOptions(command: Command): Command {
 export function registerProjectCommands(
   program: Command, rootFor: (path: string | undefined) => Promise<string>, getProject: (path: string | undefined) => Promise<Project>,
 ): void {
-  const add = program.command('add').description('创建角色卡、剧集或镜头。').helpCommand(false);
+  const add = program.command('add').description('创建资料卡、剧集或镜头，或追加统一用词。').helpCommand(false);
   add.command('character').description('创建角色 YAML 卡，可在终端交互填写。')
     .argument('<角色标识>', '小写英文字母、数字、下划线或短横线')
     .option('--project <目录>', projectOption)
@@ -34,6 +34,24 @@ export function registerProjectCommands(
     .option('-i, --interactive', '在终端提示填写缺少的字段')
     .action(async (id: string, options: CharacterOptions & { project?: string }) => {
       console.log(`已创建角色卡：${await addCharacter(await rootFor(options.project), id, options)}`);
+    });
+  for (const [kind, label] of [['prop', '道具'], ['location', '地点']] as const) {
+    add.command(kind).description(`创建${label} YAML 卡。`)
+      .argument(`<${label}标识>`, '小写英文字母、数字、下划线或短横线')
+      .option('--project <目录>', projectOption)
+      .requiredOption('--name <名称>', `${label}名称（必填）`)
+      .option('--description <简介>', `${label}简介`)
+      .action(async (id: string, options: CardOptions & { project?: string }) => {
+        console.log(`已创建${label}卡：${await addCard(await rootFor(options.project), kind, id, options)}`);
+      });
+  }
+  add.command('glossary').description('向 glossary/terms.yaml 追加一组统一用词。')
+    .argument('<原写法>', '需要替换的写法')
+    .argument('<推荐写法>', '项目采用的统一写法')
+    .option('--project <目录>', projectOption)
+    .action(async (from: string, to: string, options: { project?: string }) => {
+      const added = await addGlossary(await rootFor(options.project), from, to);
+      console.log(added ? '已追加统一用词至 glossary/terms.yaml。' : '词表已包含这组写法。');
     });
   add.command('episode').description('创建剧集 YAML、剧本 Markdown 和镜头清单。')
     .argument('<剧集标识>', '例如 ep03')
@@ -94,7 +112,7 @@ export function registerProjectCommands(
       }
     });
 
-  program.command('fix').description('预览或应用词表和角色固定外观的安全修复。')
+  program.command('fix').description('预览或应用词表、角色固定外观和同场地点的安全修复。')
     .argument('[路径]', projectOption)
     .option('--dry-run', '只预览文件改动（默认）')
     .option('-y, --yes', '确认应用预览所列的安全修复')

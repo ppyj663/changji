@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.2.1 · 2026-12-07
+
+- 新增 `add prop`、`add location` 和 `add glossary`，支持创建资料卡、合并推荐词的变体，并在写入前检查冲突。
+- 新增 `watch` 和 `watch --once`，可在保存后复用连戏检查。`report` 生成含角色、分集时长和当前诊断的中文 Markdown。
+- 新增 `shot.missing_action` 与 `bible.stub`，可在草稿阶段定位未填写的镜头动作和仍是占位的设定页。
+- `fix` 可以补上同一连续场次中前后地点一致的漏填字段。默认预览，确认后使用 `--yes` 写入。
+- 补充三种初始化模板的中文帮助、端到端写作手册、VSIX 构建与安装说明，以及实体、监视、报告和安全修复回归测试。
+
 ## 0.2.0 · 2026-12-07
 
 - 新增 `add character`、`add episode`、`add shot`、`generate shots` 和两条 `show` 命令。`fix` 支持预览及确认应用词表、固定外观修复。

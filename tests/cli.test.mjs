@@ -127,7 +127,7 @@ test('根命令、子命令和所有别名的帮助为简体中文', () => {
     assert.match(stdout, /显示帮助/u);
     assert.doesNotMatch(stdout, /\[options\]|Usage:|Arguments:|^  path\s/mu);
   }
-  assert.match(cli(['--version']).stdout, /^0\.2\.0\s*$/u);
+  assert.match(cli(['--version']).stdout, /^0\.2\.1\s*$/u);
   assert.match(cli(['unknown'], { status: 2 }).stderr, /\[cli\.usage\].*未知命令/u);
   assert.match(cli(['check', '--format'], { status: 2 }).stderr, /缺少参数值/u);
 });

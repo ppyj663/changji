@@ -61,3 +61,13 @@ changji prompt ./my-show -p kling,doubao -e ep02 -f json -o review --shot-list -
 `--characters-lock` 生成 `characters-lock.md` 或 `characters-lock.json`，按角色 id 排序，列出正式姓名、别名和 `appearanceLock`。使用 `--episode ep02` 时，输出名变为 `characters-lock-ep02.*`，范围是本集登记或实拍出镜的角色。角色锁定 JSON 含 `schemaVersion: 1`、项目标题和 `characters` 数组。
 
 项目尚未添加镜头时，`changji export ./my-show --characters-lock` 仍可生成锁定卡，便于制作角色参考素材。
+
+## 随提示词包交付项目报告
+
+```sh
+changji check ./my-show --strict
+changji report ./my-show --out exports/report.md
+changji export ./my-show --platform all --shot-list --characters-lock
+```
+
+`report` 生成用于评审的中文 Markdown，包含项目规模、角色、分集时长和当前诊断。`report --out` 接受单个文件路径，`export --out` 接受提示词包的目录。在交付前用 `check --strict` 核对外观、地点及动作问题。草稿中的空 `action` 仍可读取，分镜 CSV 的动作列相应留空。[命令手册](commands.md) · [写作工作流](workflow.md)

@@ -1,5 +1,6 @@
 import { fieldSource } from '@changji/types';
 import type { Located, Rule, Source } from '@changji/types';
+import { sceneGroups } from './scenes.js';
 
 const formatSeconds = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 3 });
 
@@ -38,13 +39,7 @@ export const missingLocation: Rule = {
   suggestion: '核对镜头实际发生的地点，在 location 填入地点卡的 id，并在本集 locations 中登记。',
   check(project, report) {
     for (const { shots } of project.episodes) {
-      let start = 0;
-      while (start < shots.length) {
-        const scene = shots[start]?.scene;
-        let end = start + 1;
-        while (end < shots.length && shots[end]?.scene === scene) end++;
-        const sceneShots = shots.slice(start, end);
-        start = end;
+      for (const sceneShots of sceneGroups(shots)) {
         if (sceneShots.every((shot) => shot.location === undefined)) continue;
         for (const shot of sceneShots) {
           if (shot.location === undefined) {

@@ -1,0 +1,4 @@
+terms: &original
+  - preferred: 热饮柜
+    variants: [热柜]
+backup: *original

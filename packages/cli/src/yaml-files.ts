@@ -14,11 +14,15 @@ export function renderYaml(document: ReturnType<typeof yamlDocument>, original: 
     + document.toString({ lineWidth: 0 }).replaceAll('\n', original.includes('\r\n') ? '\r\n' : '\n');
 }
 
-export function editableScalar(document: ReturnType<typeof yamlDocument>, path: readonly (number | string)[]) {
+export function editableNode(document: ReturnType<typeof yamlDocument>, path: readonly (number | string)[]) {
   const nodes = [document.contents, ...path.map((_, index) => document.getIn(path.slice(0, index + 1), true))];
   for (const node of nodes) {
     if (!(isMap(node) || isSeq(node) || isScalar(node)) || node.anchor || node.tag) return;
   }
-  const last = nodes.at(-1);
+  return nodes.at(-1);
+}
+
+export function editableScalar(document: ReturnType<typeof yamlDocument>, path: readonly (number | string)[]) {
+  const last = editableNode(document, path);
   if (isScalar(last) && typeof last.value === 'string') return last;
 }

@@ -1,0 +1,4 @@
+shared: &original [热柜]
+terms:
+  - preferred: 热饮柜
+    variants: *original

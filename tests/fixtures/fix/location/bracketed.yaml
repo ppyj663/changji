@@ -1,0 +1,10 @@
+# 场次顺序
+shots:
+  - {id: s01, duration: 4, framing: 中景, action: 开门, location: shop}
+  - id: s02 # 保留镜头备注
+    duration: 4
+    framing: 近景
+    action: 伸手
+    storyboard: A2
+  - {id: s03, duration: 4, framing: 近景, action: 放下雨伞}
+  - {id: s04, duration: 4, framing: 中景, action: 转身, location: shop}

@@ -7,6 +7,8 @@ import { builtinRules } from '../packages/rules/dist/index.js';
 import { fixtureProject, fixtureRoot, replace, sampleRoot } from './helpers.mjs';
 
 const editorialFixtures = {
+  'shot.missing_action': { target: 'episodes/ep01/shots.yaml', fields: ['shots[0].action', 'shots[1].action', 'shots[2].action', 'shots[3].action'] },
+  'bible.stub': { target: 'bible/style.md', lines: [4] },
   'dialogue.orphan_speaker': { target: 'episodes/ep01/shots.yaml', fields: ['shots[0].dialogue', 'shots[1].dialogue'] },
   'shot.framing_jump': { target: 'episodes/ep01/shots.yaml', fields: ['shots[1].framing', 'shots[1].cameraAngle'] },
   'character.unused': { target: 'characters/spare.yaml', fields: ['id'], async prepare(root) {

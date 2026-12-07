@@ -19,7 +19,7 @@ export:
 
 `version` 与 `title` 必填。省略规则时按内置级别启用全部规则。规则可用布尔值简写，也可单独设置 `enabled` 和 `severity`。省略导出平台时选中全部四个平台。
 
-CLI 0.2.0 继续读取 `version: 1`。`bible/synopsis.md`、`bible/world.md` 和 `bible/style.md` 分别记录梗概、世界设定和美术基调。`doctor` 会提示缺少或留空的设定页。[规则配置](rules.md)
+CLI 0.2.1 继续读取 `version: 1`。`bible/synopsis.md`、`bible/world.md` 和 `bible/style.md` 分别记录梗概、世界设定和美术基调。`doctor` 会提示缺少或留空的设定页，`check` 会提示已有页面中的占位正文。[规则配置](rules.md)
 
 ## 人物、地点和道具
 
@@ -66,6 +66,8 @@ targetDuration: 22
 - `shots.yaml` 包含一个 `shots` 列表，数组顺序就是镜头顺序。
 - `shots/` 中每个 YAML 文件直接放一条镜头记录，按文件名排序，建议补齐位数，如 `001.yaml`。
 
+`action` 写明本镜可见的动作或画面。草稿可先留空，`check` 会把遗漏和占位值定位为 `shot.missing_action`。
+
 ```yaml
 shots:
   - id: s01
@@ -91,7 +93,7 @@ shots:
     prompt: 焦点落在台面水迹上。
 ```
 
-每集镜头 `id` 唯一。`duration`（成片秒数）、`framing`、`action` 必填。其余字段按各镜头的需要填写。
+每集镜头 `id` 唯一。`duration`（成片秒数）和 `framing` 必填。其余字段按镜头需要填写。
 
 | 字段 | 用法 |
 | --- | --- |

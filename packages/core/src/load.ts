@@ -1,15 +1,14 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import type { Dirent } from 'node:fs';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fieldSource } from '@changji/types';
 import type { Diagnostic, Episode, Located, NamedEntity, Project, ProjectConfig, Shot, Source, TextDocument } from '@changji/types';
 import { parseCharacter, parseConfig, parseEntity, parseEpisode, parseShot, parseShots, parseTerms } from './model.js';
 import { projectFile, Validation } from './validation.js';
 import { sortDiagnostics } from './diagnostics.js';
+import { isCardSource, isMarkdownSource, isYamlSource, sourceLayout } from './source-layout.js';
 
-const configName = 'changji.yaml';
-const yamlExtensions = new Set(['.yaml', '.yml']);
-const cardExtensions = new Set([...yamlExtensions, '.md']);
+const configName = sourceLayout.config;
 const projectReaders = new WeakMap<Project, Reader>();
 
 function errorCode(error: unknown): string | undefined {
@@ -94,7 +93,7 @@ class Reader {
     let raw = await this.raw(path, optional);
     if (raw === undefined) return;
     let offset = 0;
-    if (extname(path).toLowerCase() === '.md') {
+    if (isMarkdownSource(path)) {
       const metadata = frontMatter(raw);
       if (!metadata) {
         this.issue('project.missing_front_matter', path, 'Markdown 卡片缺少 YAML 前置元数据。', '在文件顶部用两行 --- 包住 YAML 字段。');
@@ -129,28 +128,29 @@ class Reader {
 
   async entities<T extends NamedEntity>(directory: string, parse: (v: Validation) => T): Promise<Map<string, T>> {
     const entries = await this.directories(directory);
-    const values = await Promise.all(entries.filter((entry) => entry.isFile() && cardExtensions.has(extname(entry.name).toLowerCase()))
+    const values = await Promise.all(entries.filter((entry) => entry.isFile() && isCardSource(entry.name))
       .map((entry) => this.record(join(directory, entry.name), parse)));
     return this.unique(values.filter((value) => value !== undefined), (value) => value.id, 'id');
   }
 }
 
 async function readEpisode(reader: Reader, directory: string): Promise<Episode | undefined> {
-  const episodePath = join(directory, 'episode.yaml');
+  const { metadata, script: scriptName, shotList, shotDirectory } = sourceLayout.episode;
+  const episodePath = join(directory, metadata);
   const episode = await reader.record(episodePath, parseEpisode);
   if (!episode) return;
   const [script, shotsFile, shotEntries] = await Promise.all([
-    reader.text(join(directory, 'script.md'), true),
-    reader.record(join(directory, 'shots.yaml'), parseShots, true),
-    reader.directories(join(directory, 'shots')),
+    reader.text(join(directory, scriptName), true),
+    reader.record(join(directory, shotList), parseShots, true),
+    reader.directories(join(directory, shotDirectory)),
   ]);
-  const files = shotEntries.filter((entry) => entry.isFile() && yamlExtensions.has(extname(entry.name).toLowerCase()));
+  const files = shotEntries.filter((entry) => entry.isFile() && isYamlSource(entry.name));
   let shots: Shot[] = shotsFile ?? [];
   if (files.length > 0 && shotsFile !== undefined) {
     reader.issue('episode.shot_sources_conflict', episodePath, '同一集同时使用了两种镜头存储方式。',
       '保留 shots.yaml 或 shots/ 中的镜头文件。');
   } else if (files.length > 0) {
-    const records = await Promise.all(files.map((entry) => reader.record(join(directory, 'shots', entry.name), parseShot)));
+    const records = await Promise.all(files.map((entry) => reader.record(join(directory, shotDirectory, entry.name), parseShot)));
     shots = records.filter((entry) => entry !== undefined);
   }
   reader.unique(shots, (item) => item.id, 'id');
@@ -189,18 +189,18 @@ export async function loadProject(path: string): Promise<Project> {
   const config = await loadConfig(root);
   const reader = new Reader(root);
   const [characters, locations, props, glossary, bibleEntries, episodeEntries] = await Promise.all([
-    reader.entities('characters', parseCharacter),
-    reader.entities('locations', parseEntity),
-    reader.entities('props', parseEntity),
-    reader.record(join('glossary', 'terms.yaml'), parseTerms, true),
-    reader.directories('bible'),
-    reader.directories('episodes'),
+    reader.entities(sourceLayout.cards.characters, parseCharacter),
+    reader.entities(sourceLayout.cards.locations, parseEntity),
+    reader.entities(sourceLayout.cards.props, parseEntity),
+    reader.record(sourceLayout.glossary, parseTerms, true),
+    reader.directories(sourceLayout.bible),
+    reader.directories(sourceLayout.episodes),
   ]);
   const [bible, episodes] = await Promise.all([
-    Promise.all(bibleEntries.filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === '.md')
-      .map((entry) => reader.text(join('bible', entry.name)))),
+    Promise.all(bibleEntries.filter((entry) => entry.isFile() && isMarkdownSource(entry.name))
+      .map((entry) => reader.text(join(sourceLayout.bible, entry.name)))),
     Promise.all(episodeEntries.filter((entry) => entry.isDirectory())
-      .map((entry) => readEpisode(reader, join('episodes', entry.name)))),
+      .map((entry) => readEpisode(reader, join(sourceLayout.episodes, entry.name)))),
   ]);
   const orderedEpisodes = episodes.filter((entry) => entry !== undefined).sort((a, b) => a.number - b.number);
   reader.unique(orderedEpisodes, (episode) => episode.id, 'id');

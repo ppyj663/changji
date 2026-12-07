@@ -10,6 +10,9 @@
 | --- | --- | --- |
 | `init [路径]` | | 初始化 `night-shift`、`orbital-repair` 或 `empty` 模板。 |
 | `add character <id>` | | 创建角色 YAML 卡。 |
+| `add prop <id>` | | 创建道具 YAML 卡。 |
+| `add location <id>` | | 创建地点 YAML 卡。 |
+| `add glossary <from> <to>` | | 向词表追加统一用词。 |
 | `add episode <id>` | | 创建剧集资料、剧本和分镜。 |
 | `add shot <episodeId>` | | 在指定剧集尾部添加一张镜头卡。 |
 | `generate shots <episodeId> --count N` | | 批量追加 1 至 100 张镜头卡。 |
@@ -21,6 +24,8 @@
 | `stats [路径]` | | 汇总各集及全项目的分镜数和时长。 |
 | `rules [路径]` | | 查看所有规则，以及项目中的生效级别和开关。 |
 | `check [路径]` | `validate` | 检查数据格式、引用、连戏和术语。 |
+| `watch [路径]` | | 初次检查并在源文件变化后复查。 |
+| `report [路径]` | | 生成概览、角色、分集时长和本次诊断摘要。 |
 | `doctor [路径]` | | 检查 Node.js、配置和目录结构。 |
 | `fix [路径]` | | 预览或应用有限的自动修复。 |
 | `export [路径]` | `prompt` | 导出提示词、分镜 CSV 和角色锁定卡。 |
@@ -31,14 +36,19 @@
 changji init ./station --template orbital-repair
 changji init ./draft --empty
 changji add character ling --project ./draft --name 罗玲 --alias 小罗 --appearance "发型=短黑发" --appearance "标记=白色方形胸牌"
+changji add prop relay --project ./draft --name 继电片 --description "背面有一圈蓝色标线。"
+changji add location studio --project ./draft --name 通话室
+changji add glossary 继电板 继电片 --project ./draft
 changji add episode ep01 --project ./draft --number 1 --title "第一次通话"
 changji show character ling --project ./draft
 changji show episode ep01 --project ./draft
 changji list ./draft
 ```
 
-- `init -t, --template` 选择模板，默认 `night-shift`。`--empty` 等同于 `--template empty`。
+- `init -t, --template` 选择 `night-shift`（默认，《夜班便利店》）、`orbital-repair`（《轨道维修工》）或 `empty`（空骨架）。`--empty` 等同于 `--template empty`。`init` 可以直接在脚本中运行。
 - `add character` 支持反复传入 `--alias` 与 `--appearance 属性=描述`，以及可选的 `--description`、`--personality`。提供姓名和至少一项锁定外观即可非交互运行。在终端省略必填值时会提示填写，也可用 `-i, --interactive` 显式进入交互。
+- `add prop` 和 `add location` 需要 `--name`，可选 `--description`。标识使用小写英文字母、数字、短横线或下划线，须以字母或数字开头并可用作文件名。新卡分别写入 `props/<id>.yaml` 和 `locations/<id>.yaml`。已有 ID 会返回退出码 `2`。
+- `add glossary` 的第一个参数是旧写法，第二个是推荐写法。若推荐词已存在，命令将旧写法加入其 `variants`。相同映射可以安全重跑。写法冲突时请先编辑 `glossary/terms.yaml`，为每个变体保留唯一推荐词。
 - `add episode` 支持 `--number` 和 `--title`。未指定集数时使用当前最大集数加一。`--from-template empty` 建立空骨架。`--from-template night-shift` 或 `orbital-repair` 复制该示例的第一集并重写标识、集数和标题。复用示例材料时，需要在目标项目核对角色、地点、道具和故事时间线。
 - `add shot` 和 `generate shots` 都支持 `--duration`、`--framing`、`--scene`、`--location`、可重复的 `--character` 以及 `--action`。默认生成 5 秒的中景，角色清单为空，动作是待填占位。场次沿用最后一镜或使用 `main`。地点优先使用同场最后一镜的地点，也可从本集唯一地点推定。
 - 传入 `--location` 或 `--character` 前，先把卡片 ID 登记到 `episode.yaml` 的对应清单。旧项目使用独立镜头文件时，追加操作会继续在 `shots/` 中生成文件。
@@ -69,6 +79,20 @@ changji fix ./station --yes
 `doctor` 处理文件可读性、YAML 格式、重复实体 ID、重复剧集集数或镜头 ID、混用镜头布局，以及三份设定缺失、没有剧集、剧本为空和剧集没有镜头。故事内容由 `check` 检查。其他命令通常以 `0` 表示完成，`1` 表示项目数据读取或验证失败，`2` 表示命令用法或操作失败。错误附中括号代码。
 
 `fix` 默认等同于 `--dry-run`。应用预览中的改动时用 `-y, --yes`。[修复范围与示例](fix.md)
+
+## 监视和项目报告
+
+```sh
+changji watch ./station
+changji watch ./station --once --strict
+changji report ./station --out exports/review.md
+```
+
+`watch` 启动时检查一次，之后约每 300 毫秒扫描 `changji.yaml`、设定、资料卡、剧集、镜头和词表。编辑器原子保存、新建或删除文件均可触发。`exports/`、Git 数据和临时写入目录无需复查。持续监视会在文件格式出错后继续等待下次保存。
+
+`watch --once` 与 `check` 的文本输出和退出码一致。持续监视收到 Ctrl+C 或 `SIGTERM` 时使用最后一次检查的退出码。`0` 表示检查通过，`1` 表示有错误或 `--strict` 模式下有警告，`2` 表示用法或运行错误。
+
+`report` 默认把 Markdown 写到标准输出。`--out` 接受相对项目根目录或绝对文件路径，自动创建父目录，并更新同名报告。诊断来自本次读取的项目，报告按错误、警告、提示列出前 10 条并给出总数。报告生成成功返回 `0`，包括有规则诊断的项目。项目无法读取或格式错误返回 `1`，文件写入失败返回 `2`。
 
 ## 导出
 

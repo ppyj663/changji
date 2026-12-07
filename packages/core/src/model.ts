@@ -197,7 +197,8 @@ function shot(v: Validation, entry: unknown, path: DataPath): Shot {
     props: v.strings(data.props, [...path, 'props'], true),
     propChanges: unique(v, v.list(data.propChanges, changesPath, true)
       .map((item, index) => propChange(v, item, [...changesPath, index])), changesPath, (item) => item.prop, 'prop'),
-    action: v.string(data.action, [...path, 'action']),
+    action: data.action === undefined || data.action === null ? ''
+      : typeof data.action === 'string' ? data.action.trim() : v.string(data.action, [...path, 'action']),
     dialogue: v.optionalString(data.dialogue, [...path, 'dialogue']),
     prompt: v.optionalString(data.prompt, [...path, 'prompt']),
   };

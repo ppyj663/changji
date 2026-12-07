@@ -5,7 +5,7 @@ import { loadConfig, loadEpisode, loadProject } from '@changji/core';
 import type { Episode, Project } from '@changji/types';
 import { isMap, isSeq } from 'yaml';
 import { CliError, hasErrorCode, projectPath, safeWrite, templateDirectory, withProjectLock } from './files.js';
-import { renderYaml, yamlDocument, yamlText } from './yaml-files.js';
+import { editableNode, renderYaml, yamlDocument, yamlText } from './yaml-files.js';
 
 const idPattern = /^[a-z0-9][a-z0-9_-]*$/u;
 const reservedName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/iu;
@@ -89,6 +89,66 @@ export async function addCharacter(root: string, id: string, options: CharacterO
     await mkdir(join(root, 'characters'), { recursive: true });
     await safeWrite(path, content).catch((error: unknown) => { throw hasErrorCode(error, 'EEXIST') ? duplicate() : error; });
     return path;
+  });
+}
+
+export interface CardOptions { name: string; description?: string }
+
+export async function addCard(root: string, kind: 'prop' | 'location', id: string, options: CardOptions): Promise<string> {
+  validateId(id);
+  const [directory, label] = kind === 'prop' ? ['props', '道具'] as const : ['locations', '地点'] as const;
+  const name = text(options.name, `${label}名称`);
+  const description = options.description === undefined ? undefined : text(options.description, '简介');
+  return writeProject(root, async (project) => {
+    const duplicate = () => new CliError(`add.${kind}_exists`, `${label}“${id}”已存在。`);
+    if (project[directory].has(id)) throw duplicate();
+    const path = await projectPath(root, `${directory}/${id}.yaml`, true);
+    await mkdir(join(root, directory), { recursive: true });
+    await safeWrite(path, yamlText({ id, name, description })).catch((error: unknown) => {
+      throw hasErrorCode(error, 'EEXIST') ? duplicate() : error;
+    });
+    return path;
+  });
+}
+
+export async function addGlossary(root: string, from: string, to: string): Promise<boolean> {
+  const variant = text(from, '原写法');
+  const preferred = text(to, '推荐写法');
+  if (variant === preferred) throw new CliError('add.same_term', '原写法和推荐写法须不同。');
+  await loadConfig(root);
+  return withProjectLock(root, async () => {
+    const file = await projectPath(root, 'glossary/terms.yaml', true);
+    const readTerms = () => readFile(file, 'utf8').catch((error: unknown) => {
+      if (hasErrorCode(error, 'ENOENT')) return undefined;
+      throw error;
+    });
+    const raw = await readTerms();
+    const project = await loadProject(root);
+    if (await readTerms() !== raw) {
+      throw new CliError('project.changed_during_write', '词表在操作期间变化。请重新运行命令。');
+    }
+    const index = project.glossary.findIndex((term) => term.preferred === preferred);
+    if (project.glossary[index]?.variants.includes(variant)) return false;
+    if (project.glossary.some((term) => term.preferred === variant || term.variants.includes(variant) || term.variants.includes(preferred))) {
+      throw new CliError('add.term_conflict', '词条与现有推荐写法或变体冲突。请先核对 glossary/terms.yaml。');
+    }
+
+    const doc = yamlDocument(raw ?? 'terms: []\n');
+    const list = editableNode(doc, ['terms']);
+    const entry = index < 0 ? undefined : editableNode(doc, ['terms', index]);
+    const variants = index < 0 ? undefined : editableNode(doc, ['terms', index, 'variants']);
+    if (!isSeq(list) || (index >= 0 && (!isMap(entry) || (entry.has('variants') && !isSeq(variants))))) {
+      throw new CliError('add.terms_not_editable', '词表须为可直接写入的 YAML 序列。请先展开锚点、别名或标签。');
+    }
+    if (isSeq(variants)) variants.add(doc.createNode(variant));
+    else if (isMap(entry)) entry.set('variants', doc.createNode([variant]));
+    else {
+      if (!list.items.length) list.flow = false;
+      list.add(doc.createNode({ preferred, variants: [variant] }));
+    }
+    await mkdir(join(root, 'glossary'), { recursive: true });
+    await safeWrite(file, renderYaml(doc, raw ?? ''), raw);
+    return true;
   });
 }
 

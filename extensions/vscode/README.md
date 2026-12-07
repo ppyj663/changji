@@ -12,10 +12,10 @@ cd extensions/vscode
 npm run package
 ```
 
-在 VS Code 的“扩展”视图中打开右上角菜单，选择“从 VSIX 安装…”，选中 `extensions/vscode/dist/changji-language-0.2.0.vsix`。也可在扩展目录运行：
+在 VS Code 的“扩展”视图中打开右上角菜单，选择“从 VSIX 安装…”，选中 `extensions/vscode/dist/changji-language-0.2.1.vsix`。也可在扩展目录用命令行安装。
 
 ```sh
-code --install-extension ./dist/changji-language-0.2.0.vsix
+code --install-extension ./dist/changji-language-0.2.1.vsix
 ```
 
 VSIX 包含已构建的 CLI 检查入口。运行时使用 `PATH` 上的 `node`，也可在用户设置里填写 `changji.nodePath`。打开已信任的本地工作区并保存文件，或手动运行检查命令。可通过 `changji.checkOnSave` 关闭保存时的检查。执行失败的详情位于“输出”面板的“场记”频道。

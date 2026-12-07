@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { loadConfig, loadProject } from '@changji/core';
-import { appearanceValuesMatch, normalizeGlossary } from '@changji/rules';
+import { appearanceValuesMatch, normalizeGlossary, sceneGroups } from '@changji/rules';
 import type { Project, Shot, TextDocument } from '@changji/types';
+import { isMap } from 'yaml';
 import { CliError, projectPath, safeWrite, withProjectLock } from './files.js';
-import { editableScalar, renderYaml, yamlDocument } from './yaml-files.js';
+import { editableNode, editableScalar, renderYaml, yamlDocument } from './yaml-files.js';
 
 interface FixEdit { at: string; before: string; after: string }
 interface FileEdit { file: string; path: string; before: string; after: string; changes: FixEdit[] }
@@ -47,7 +48,28 @@ function markdownChanges(document: TextDocument, raw: string, normalize: (text: 
   return { after: parts.join(''), changes };
 }
 
-function shotChanges(project: Project, raw: string, shots: readonly Shot[], normalize?: (text: string) => string) {
+function locationFixes(project: Project): Map<Shot, string> {
+  const fixes = new Map<Shot, string>();
+  if (project.config.rules['location.missing']?.enabled === false) return fixes;
+  for (const episode of project.episodes) {
+    const declared = new Set(episode.locations);
+    for (const group of sceneGroups(episode.shots)) {
+      const first = group.findIndex((shot) => shot.location !== undefined);
+      const location = group[first]?.location;
+      if (!location || !declared.has(location) || !project.locations.has(location)) continue;
+      if (group.some((shot) => shot.location !== undefined && shot.location !== location)) continue;
+      const last = group.map((shot) => shot.location).lastIndexOf(location);
+      for (const shot of group.slice(first + 1, last)) {
+        if (shot.location === undefined) fixes.set(shot, location);
+      }
+    }
+  }
+  return fixes;
+}
+
+function shotChanges(
+  project: Project, raw: string, shots: readonly Shot[], locations: ReadonlyMap<Shot, string>, normalize?: (text: string) => string,
+) {
   const doc = yamlDocument(raw);
   const changes: FixEdit[] = [];
   for (const shot of shots) {
@@ -70,6 +92,15 @@ function shotChanges(project: Project, raw: string, shots: readonly Shot[], norm
       for (const field of ['action', 'dialogue', 'prompt'] as const) {
         const value = shot[field];
         if (value !== undefined) replace([field], field, value, normalize);
+      }
+    }
+    const location = locations.get(shot);
+    if (location !== undefined) {
+      const card = editableNode(doc, base);
+      if (isMap(card) && !card.has('<<')) {
+        if (card.has('location')) changed(shot.source.file);
+        card.set('location', doc.createNode(location));
+        changes.push({ at: `${shot.id}.location`, before: '', after: location });
       }
     }
     if (project.config.rules['character.appearance_drift']?.enabled === false) continue;
@@ -103,16 +134,18 @@ async function planFix(project: Project): Promise<FileEdit[]> {
       await prepare(document.source.file, (raw) => markdownChanges(document, raw, normalize));
     }
   }
-  if (!normalize && project.config.rules['character.appearance_drift']?.enabled === false) return edits;
+  const locations = locationFixes(project);
+  const scanAllShots = normalize || project.config.rules['character.appearance_drift']?.enabled !== false;
   const files = new Map<string, Shot[]>();
   for (const { shots } of project.episodes) {
     for (const shot of shots) {
+      if (!scanAllShots && !locations.has(shot)) continue;
       const group = files.get(shot.source.file);
       if (group) group.push(shot);
       else files.set(shot.source.file, [shot]);
     }
   }
-  for (const [file, shots] of files) await prepare(file, (raw) => shotChanges(project, raw, shots, normalize));
+  for (const [file, shots] of files) await prepare(file, (raw) => shotChanges(project, raw, shots, locations, normalize));
   return edits;
 }
 

@@ -1,5 +1,6 @@
 import { fieldSource } from '@changji/types';
 import type { Rule } from '@changji/types';
+import { sceneGroups } from './scenes.js';
 
 export const orphanSpeaker: Rule = {
   code: 'dialogue.orphan_speaker',
@@ -90,11 +91,7 @@ export const undefinedShotLocation: Rule = {
   suggestion: '为镜头填写 location，使用项目地点卡的 id 并在 episode.yaml 的 locations 中登记。',
   check(project, report) {
     for (const { shots } of project.episodes) {
-      for (let start = 0; start < shots.length;) {
-        const scene = shots[start]?.scene;
-        let end = start + 1;
-        while (end < shots.length && shots[end]?.scene === scene) end++;
-        const group = shots.slice(start, end);
+      for (const group of sceneGroups(shots)) {
         const allOmitted = group.every((shot) => shot.location === undefined);
         for (const shot of group) {
           if (allOmitted || shot.location === '') {
@@ -103,7 +100,6 @@ export const undefinedShotLocation: Rule = {
             report(fieldSource(shot, 'location'), `镜头 ${shot.id} 的地点“${shot.location}”没有对应资料卡。`);
           }
         }
-        start = end;
       }
     }
   },
