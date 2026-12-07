@@ -33,6 +33,8 @@ export interface Diagnostic {
 export interface RuleSetting {
   enabled: boolean;
   severity?: Severity;
+  maxStep?: number;
+  checkReverseAngle?: boolean;
 }
 
 export interface ProjectConfig extends Located {
@@ -100,6 +102,8 @@ export interface Shot extends Located {
   id: string;
   duration: number;
   framing: string;
+  cameraAngle?: string;
+  cutReason?: string;
   scene: string;
   location?: string;
   storyTime?: TimeRange;

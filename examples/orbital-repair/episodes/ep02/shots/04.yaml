@@ -1,0 +1,12 @@
+id: s04
+duration: 6
+framing: 近景
+scene: desk
+location: service-bay
+storyTime: {start: 8, end: 9}
+characters:
+  - {id: zou-ning, clothing: 暗蓝值守服}
+props: []
+action: 邹宁把耳机移离耳朵半寸，值台跳出拖船识别码。
+dialogue: "贺扬：我是贺央。你们总算听见了。"
+prompt: 只看到邹宁握住耳机的手和半张脸。

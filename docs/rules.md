@@ -1,12 +1,13 @@
 # 规则手册
 
-`changji rules` 显示规则描述、默认级别和修复建议。传入项目路径时还显示生效配置。 `check --format json` 的每条诊断包含 `code`、`severity`、`source`、`message`、`suggestion`。文件路径相对项目根目录，行列从 1 开始，字段中的数组下标从 0 开始。语义规则可能定位到对象起始行，此时字段路径指向具体内容。
+`changji rules` 显示全部 14 条规则、默认级别和修复建议。传入项目路径时还显示生效配置。`check --format json` 的每条诊断包含 `code`、`severity`、`source`、`message`、`suggestion`。文件路径相对项目根目录，行列从 1 开始，字段中的数组下标从 0 开始。YAML 字段缺失时定位到所在对象。JSON 输出和退出码见[命令手册](commands.md)。
 
 ```yaml
 rules:
   character.appearance_drift: {enabled: true, severity: error}
   prop.appear_disappear: {severity: info}
   character.name_inconsistency: false
+  shot.framing_jump: {maxStep: 4, checkReverseAngle: true}
 ```
 
 ## `character.appearance_drift` · error
@@ -47,7 +48,7 @@ rules:
 
 ## `episode.missing_refs` · error
 
-剧集角色、地点、道具清单与镜头的相关 id 均须对应资料卡。出镜角色、地点、镜头道具和进出道具也要列入本集清单。
+剧集角色、地点、道具清单与镜头的相关 id 均须对应资料卡。出镜角色、地点、镜头道具和进出道具也要列入本集清单。镜头 `location` 的空白和未知 id 由 `location.undefined_in_shot` 报告。
 
 例如新增镜头道具“旧小票”后，建立形如 `id: receipt` 的道具卡，将 `receipt` 同时录入镜头和 `episode.yaml` 的 `props`。
 
@@ -59,9 +60,39 @@ rules:
 
 ## `location.missing` · warn
 
-相邻镜头的 `scene` 相同且其中至少一个填写了 `location` 时，该连续场次内缺少 `location` 的镜头会被标记。整段都省略地点时可以自由描述环境。同一个 `scene` 标识在中断后再次出现时会开始新的连续场次。
+相邻镜头的 `scene` 相同且其中至少一个写了 `location` 字段时，该连续场次内省略 `location` 的镜头会被标记。同一个 `scene` 标识在中断后再次出现时会开始新的连续场次。
 
 例如柜台的中景已填写 `location: counter`，随后同场次的柜台特写也可以填写 `counter`。每个镜头的地点各自用于提示词导出。
+
+## `dialogue.orphan_speaker` · warn
+
+检查镜头 `dialogue` 各行开头的 `姓名：台词` 或 `姓名: 台词`。姓名、已登记别名及角色 id 都可作为标签。出镜角色和只在本集角色清单中登记的画外音角色均可说话。`旁白` 是内置标签，普通叙述可以直接写成无标签的文本。
+
+例如镜头写了 `贺扬：我是贺央。`，核对角色卡后应把开头的说话人标签改为 `贺央`。
+
+## `shot.framing_jump` · warn
+
+在同一场次和地点比较相邻镜头。景别从远到近依次是大远景、远景、全景、中景、近景、特写、大特写。可识别带修饰词的景别，如“低机位近景”。默认允许相差 3 档。可用 `rules.shot.framing_jump.maxStep` 设为 0 至 6。`cameraAngle` 在“轴线左侧”和“轴线右侧”之间直接切换时也会提示，可用 `checkReverseAngle: false` 关闭这部分检查。
+
+例如大远景直接切到大特写时，可在中间加一个近景。剪辑需要有意跳切时，在后一镜的 `cutReason` 填写原因。
+
+## `character.unused` · info
+
+统计剧集角色清单、镜头角色、其他角色的关系引用，也在剧本、设定、镜头动作和对白中查找正式姓名或别名。预留人物可能触发该提示，可按项目需要关闭此规则。
+
+例如新建了“值班员”卡，该角色被列入第一集或在正文写到其已登记别名“值守”后，即算已使用。
+
+## `location.undefined_in_shot` · error
+
+标记显式空白的 `location`、未知地点 id，以及连续场次中所有镜头都省略了 `location` 的情况。有地点字段的场次中，个别镜头遗漏字段由 `location.missing` 报告。地点存在但未列入本集时，查看 `episode.missing_refs`。
+
+例如 `location: ""` 或 `location: outer-ghost` 会触发。改用已建卡并已列入本集的 id，例如 `location: outer-ring`。
+
+## `prop.unregistered_mention` · warn
+
+使用 `【道具：道具名】` 或 `【道具：prop-id】` 标记制作需要核对的物件。显式标记可以识别未建卡道具，正文也会查找现有道具卡的正式名称，并检查本集 `props` 是否已登记。按每集每个名字只报告首处，自由文本中的陌生名词需要显式标记才能识别。
+
+例如剧本写 `【道具：青瓷碗】`。在 `props/` 建卡并把卡片 id 加入 `episode.yaml` 后即可消除提示。
 
 ## 格式诊断
 

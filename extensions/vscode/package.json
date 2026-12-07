@@ -1,15 +1,43 @@
 {
   "name": "changji-language",
+  "publisher": "changji",
   "displayName": "场记项目文件",
-  "description": "为 changji.yaml 提供场记语言标识和 YAML 高亮。",
-  "version": "0.0.1",
+  "description": "高亮场记 YAML，并在问题面板中显示本地连戏诊断。",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "engines": {
     "vscode": "^1.90.0"
   },
+  "main": "./extension.cjs",
+  "extensionKind": ["workspace"],
   "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:changji", "workspaceContains:**/changji.yaml", "onCommand:changji.check"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "scripts": {
+    "package": "python scripts/package-vsix.py"
+  },
   "contributes": {
+    "commands": [{ "command": "changji.check", "title": "场记：检查项目" }],
+    "configuration": {
+      "title": "场记",
+      "properties": {
+        "changji.nodePath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "node",
+          "description": "运行扩展所带场记 CLI 的 Node.js 可执行文件路径。"
+        },
+        "changji.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "保存项目 YAML 或 Markdown 后刷新场记问题。"
+        }
+      }
+    },
     "languages": [
       {
         "id": "changji",

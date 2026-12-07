@@ -1,0 +1,6 @@
+id: spare
+name: 值班员
+aliases: [值守]
+appearanceLock: {眼镜: 椭圆镜框}
+relationships:
+  - {character: lin, description: 同事}

@@ -1,0 +1,9 @@
+id: ep01
+number: 1
+name: 没有回执
+description: 许遥拆开失去回执的应答机，找到被旁路的继电片。
+characters: [xu-yao, zou-ning]
+locations: [service-bay, outer-ring]
+props: [test-meter, relay-tab]
+timeline: {start: 0, end: 5}
+targetDuration: 22

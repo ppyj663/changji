@@ -6,11 +6,13 @@
 | --- | --- |
 | `@changji/types` | 项目和镜头数据结构、诊断契约、平台标识。 |
 | `@changji/core` | 发现项目根目录，读取 UTF-8 Markdown 与 YAML，校验数据，组装模型，运行注册规则。 |
-| `@changji/rules` | 提供独立的九条规则以及默认级别、描述和修复建议。 |
-| `@changji/exporters` | 从模型生成逐镜头提示词和分镜 CSV，提示词支持四种平台和两种输出格式。 |
-| `@changji/cli` | Commander 命令、中文输出、脚手架和本地导出。 |
+| `@changji/rules` | 提供 14 条规则以及默认级别、描述和修复建议。 |
+| `@changji/exporters` | 生成四平台逐镜头提示词、分镜 CSV 和角色锁定卡。 |
+| `@changji/cli` | Commander 命令、中文输出、脚手架、项目文件写入、安全修复和本地导出。 |
 
 读取阶段校验类型、唯一性和目录布局。YAML 通过抽象语法树定位错误，Markdown 记录正文起始行。规则阶段使用已解析的只读视图和诊断回调，规则表现由核心引擎应用配置。镜头顺序来自清单或文件名，剧集按 `number` 排序。相同输入生成稳定的诊断顺序和导出内容。
+
+写入命令通过项目内的短期锁协调 CLI 进程。创建资料卡时以独占方式发布文件，更新镜头清单时编辑 YAML 文档节点并替换旧文件。`fix` 从模型和词表计算候选改动，确认后逐文件应用。VS Code 扩展启动已打包的 CLI，消费相同的 JSON 诊断。
 
 ## 扩展规则
 
@@ -22,4 +24,4 @@
 
 `tsc -b` 按依赖编译工作区。 `pnpm build` 再用 Rollup 将 CLI、解析器和命令行依赖打包到 `packages/cli/dist/index.js`。这个文件和模板即可用于 CLI 发布包。 `pnpm typecheck` 使用相同的 TypeScript 项目引用做增量检查。
 
-根目录的 `tests/` 包含模型验证、九条规则的成对 YAML 场景、平台提示词断言和在临时项目运行的 CLI 烟雾测试。GitHub Actions 在 Windows 和 Linux 上运行构建、类型检查、Lint 和测试。
+根目录的 `tests/` 包含模型验证、规则正反例、平台导出、项目写入和扩展的诊断回归测试。GitHub Actions 在 Windows 和 Linux 上运行构建、类型检查、Lint 和测试。

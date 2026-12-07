@@ -1,0 +1,52 @@
+shots:
+  - id: s01
+    duration: 5
+    framing: 中景
+    scene: handover
+    location: service-bay
+    storyTime: {start: 0, end: 1}
+    characters:
+      - {id: xu-yao, clothing: 墨白舱外服}
+      - {id: zou-ning, clothing: 暗蓝值守服}
+    props: [test-meter]
+    cameraAngle: 值台侧面
+    action: 邹宁把检测表扣在许遥腕上，许遥回拉表绳。
+    dialogue: "邹宁：离入影五分钟。"
+    prompt: 先拍值台的琥珀灯，再落到相碰的手套。
+  - id: s02
+    duration: 5
+    framing: 全景
+    scene: relay
+    location: outer-ring
+    storyTime: {start: 1, end: 2}
+    characters:
+      - {id: xu-yao, clothing: 墨白舱外服}
+    props: [test-meter]
+    cameraAngle: 沿栏杆低机位
+    action: 许遥沿外环扶手移向三号应答机。
+    prompt: 保留地球弧线，许遥右肩的橙线经过工作灯。
+  - id: s03
+    duration: 6
+    framing: 近景
+    scene: relay
+    location: outer-ring
+    storyTime: {start: 2, end: 4}
+    characters:
+      - {id: xu-yao, clothing: 墨白舱外服}
+    props: [test-meter]
+    action: 表笔顶进测试口，许遥数到七，数字跳回零。
+    prompt: 检测表充满画幅右半边，左手稳住扶手。
+  - id: s04
+    duration: 6
+    framing: 特写
+    scene: relay
+    location: outer-ring
+    storyTime: {start: 4, end: 5}
+    characters:
+      - {id: xu-yao, clothing: 墨白舱外服}
+    props: [test-meter, relay-tab]
+    propChanges:
+      - {prop: relay-tab, action: enter, reason: 许遥开盖后从旁路接槽抽出薄片。}
+    action: 许遥捏住薄片缺口，灯沿半圈磨痕扫过去。
+    dialogue: "许遥：有人走得很急。这不是烧掉的。"
+    prompt: 焦点从手套纤维转到薄片磨痕。

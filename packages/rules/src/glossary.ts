@@ -21,6 +21,11 @@ function matcher(terms: Term[]) {
   return { pattern: new RegExp(words.map(literal).join('|'), 'gu'), variants };
 }
 
+export function normalizeGlossary(terms: Term[]): (text: string) => string {
+  const words = matcher(terms);
+  return words ? (text) => text.replace(words.pattern, (word) => words.variants.get(word) ?? word) : (text) => text;
+}
+
 export const termInconsistency: Rule = {
   code: 'glossary.term_inconsistency',
   description: '剧本、大纲或镜头文案使用了词表标记应替换的写法。',

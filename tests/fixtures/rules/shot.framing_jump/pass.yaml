@@ -1,0 +1,5 @@
+shots:
+  - {id: s01, duration: 4, framing: 全景, action: 开门, cameraAngle: 轴线左侧}
+  - {id: s02, duration: 4, framing: 近景, action: 回头, cameraAngle: 轴线左侧}
+  - {id: s03, duration: 4, framing: 大远景, action: 散开, scene: street}
+  - {id: s04, duration: 4, framing: 大特写, action: 眨眼, scene: street, cutReason: 取人物反应}

@@ -77,7 +77,7 @@ export const missingReferences: Rule = {
           if (field === 'characters') {
             for (const person of shot.characters) ref(person.id, fieldSource(person, 'id'), true);
           } else if (field === 'locations') {
-            if (shot.location) ref(shot.location, fieldSource(shot, 'location'), true);
+            if (shot.location && known.has(shot.location)) ref(shot.location, fieldSource(shot, 'location'), true);
           } else {
             shot.props.forEach(indexed(shot, 'props'));
             for (const entry of shot.propChanges) ref(entry.prop, fieldSource(entry, 'prop'), true);

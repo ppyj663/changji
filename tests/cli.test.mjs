@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
-import { fixtureProject, replace, sampleRoot, tempDirectory, workspace } from './helpers.mjs';
-
-const binary = join(workspace, 'packages', 'cli', 'bin', 'changji.js');
-function cli(args, { cwd = workspace, status = 0, nodeArgs = [] } = {}) {
-  const result = spawnSync(process.execPath, [...nodeArgs, binary, ...args], { cwd, encoding: 'utf8' });
-  assert.ifError(result.error);
-  assert.equal(result.status, status, `${args.join(' ')}\n${result.stdout}\n${result.stderr}`);
-  return result;
-}
+import { cli, fixtureProject, replace, sampleRoot, tempDirectory, workspace } from './helpers.mjs';
 
 test('仓库里的夜班便利店示例与初始化模板同步', async () => {
   const example = join(workspace, 'examples', 'night-shift');
@@ -136,7 +127,7 @@ test('根命令、子命令和所有别名的帮助为简体中文', () => {
     assert.match(stdout, /显示帮助/u);
     assert.doesNotMatch(stdout, /\[options\]|Usage:|Arguments:|^  path\s/mu);
   }
-  assert.match(cli(['--version']).stdout, /^0\.1\.0\s*$/u);
+  assert.match(cli(['--version']).stdout, /^0\.2\.0\s*$/u);
   assert.match(cli(['unknown'], { status: 2 }).stderr, /\[cli\.usage\].*未知命令/u);
   assert.match(cli(['check', '--format'], { status: 2 }).stderr, /缺少参数值/u);
 });

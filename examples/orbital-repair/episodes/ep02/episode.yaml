@@ -1,0 +1,9 @@
+id: ep02
+number: 2
+name: 留一条线
+description: 许遥在进入地影前接回收信链路，听见拖船仍在等待。
+characters: [xu-yao, zou-ning, he-yang]
+locations: [outer-ring, service-bay]
+props: [test-meter, relay-tab, bridge-clip]
+timeline: {start: 5, end: 9}
+targetDuration: 23

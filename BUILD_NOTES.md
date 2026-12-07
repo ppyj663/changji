@@ -1,5 +1,20 @@
 # 构建与验收记录
 
+## 0.2.0 · 项目管理、规则与第二示例
+
+- 保留五个 pnpm workspace 包，在原有模型上补齐项目管理、独立镜头文件追加、模板初始化及前置预览的安全修复。CLI、工作区包和 VS Code 扩展版本统一为 0.2.0，项目 YAML 格式继续使用 `version: 1`。
+- 规则从 9 条增至 14 条。增加规则的正反例、写入冲突和 YAML 注释保留测试、JSON 定位和退出码、四平台导出逐字节复现、角色锁定卡、扩展诊断清除及示例模板双向同步测试。
+- Windows、Node.js 24.19.0、pnpm 12.18.0 下通过 `pnpm build`、`pnpm test`、`pnpm typecheck`、`pnpm lint`。81 项测试全部通过。默认 pnpm 离线策略校验遇到本机镜像的元数据缺失，用 `pnpm install --offline --frozen-lockfile --frozen-store --trust-lockfile` 验证了本地锁文件和只读缓存可完成安装。
+
+| 实际运行的示例 | `check --format json` | `export --platform all --format json --shot-list --characters-lock` | `stats` | `doctor --strict` |
+| --- | --- | --- | --- | --- |
+| `examples/night-shift` | 退出 1，1 错误、1 警告 | 4 份提示词、1 份分镜、1 份角色锁定卡 | 2 集、8 镜头、44 秒 | 退出 0 |
+| `examples/orbital-repair` | 退出 0，0 错误、2 警告 | 4 份提示词、1 份分镜、1 份角色锁定卡 | 2 集、8 镜头、45 秒 | 退出 0 |
+
+另在临时项目运行 `add character`、`add episode`、`add shot`、`generate shots` 和 `show`，补齐引用后 `check --strict` 通过。对《夜班便利店》的临时副本运行 `fix --dry-run` 和 `fix --yes`，修复两处练习诊断后严格检查通过。
+
+CLI tarball 使用 npm 离线安装到隔离目录，已验证版本、第二模板初始化和 `doctor --strict`。在扩展目录运行 `npm run package` 后，用 VS Code CLI 将 VSIX 安装到独立目录，验证了随包 CLI 的版本和 JSON 诊断。实际 VS Code 扩展开发主机通过命令检查、高亮和保存后清除诊断的验证。提示词、Codex 记录、日志、依赖、构建、覆盖率和导出目录仍遵循 `.gitignore`。
+
 ## 第二轮 · 开源准备
 
 - 增加中文 Issue、PR 模板与社区行为准则，以及 `changji.yaml` 的 VS Code 高亮骨架。扩展清单、语言配置与本机 VS Code 自带的 YAML 语法范围已核对。

@@ -1,0 +1,14 @@
+id: s02
+duration: 6
+framing: 特写
+scene: receive
+location: outer-ring
+storyTime: {start: 6, end: 7}
+characters:
+  - {id: xu-yao, clothing: 墨白舱外服}
+props: [test-meter, relay-tab, bridge-clip]
+propChanges:
+  - {prop: bridge-clip, action: enter, reason: 许遥从腕包取出短接夹。}
+cameraAngle: 轴线左侧
+action: 红色夹颚一前一后扣住，检测表跳出一列短横。
+prompt: 镜头守住红柄，让背景工作灯逐个掉出亮区。

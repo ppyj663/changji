@@ -1,0 +1,3 @@
+shots:
+  - {id: s01, duration: 4, framing: 大远景, action: 开门, cameraAngle: 轴线左侧}
+  - {id: s02, duration: 4, framing: 低机位特写, action: 回头, cameraAngle: 轴线右侧}

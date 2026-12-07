@@ -1,5 +1,5 @@
 import { fieldSource } from '@changji/types';
-import type { Character, CharacterInShot, Episode, Platform, Project, Shot } from '@changji/types';
+import type { Character, CharacterInShot, Episode, Platform, Project, Shot, TimeRange } from '@changji/types';
 
 export { serializeShotList } from './shot-list.js';
 
@@ -13,11 +13,19 @@ export interface PromptRow {
   shotId: string;
   durationSeconds: number;
   framing: string;
+  scene: string;
+  locationId?: string;
+  characterIds: string[];
+  propIds: string[];
+  storyTime?: TimeRange;
+  cameraAngle?: string;
+  cutReason?: string;
   prompt: string;
 }
 
 export interface PromptPackage {
   version: 1;
+  schemaVersion: 1;
   platform: Platform;
   project: string;
   episodes: Array<{ id: string; number: number; name: string; shots: PromptRow[] }>;
@@ -35,12 +43,14 @@ const templates: Record<Platform, (context: PromptContext) => string> = {
   jimeng: ({ shot, cast, place, props, style }) => [
     `人物一致性锁定：${cast}`, `场景：${place}`, `镜头：${shot.framing}，${shot.duration} 秒`,
     `动作节拍：${shot.action}`, `画面构图：${shot.prompt ?? '以角色动作的视觉重心构图'}`,
+    shot.cameraAngle && `视角：${shot.cameraAngle}`, shot.cutReason && `剪辑接点：${shot.cutReason}`,
     `道具：${props}`, `风格参考：${style}`, shot.dialogue && `对白：${shot.dialogue}`,
     '一致性约束：沿用角色的固定外观和当前服装妆容，保持道具状态。',
   ].filter(Boolean).join('\n'),
   kling: ({ shot, cast, place, props, style }) => [
     `主体与外观锁定：${cast}`, `环境与背景：${place}`, `景别与镜头长度：${shot.framing}，${shot.duration} 秒`,
     `镜头内运动：${shot.action}`, shot.prompt && `机位与构图提示：${shot.prompt}`,
+    shot.cameraAngle && `摄影机位置：${shot.cameraAngle}`, shot.cutReason && `转场衔接：${shot.cutReason}`,
     `在场道具：${props}`, `光线与质感参考：${style}`, shot.dialogue && `对白节拍：${shot.dialogue}`,
     '连续性要求：保持面部、发型和标记稳定，服装和道具按镜头设定呈现。',
   ].filter(Boolean).join('\n'),
@@ -49,12 +59,14 @@ const templates: Record<Platform, (context: PromptContext) => string> = {
     `角色锚点：${cast}`, `分镜规格：${shot.framing} / ${shot.duration} 秒`, `场景：${place}`,
     `情节动作：${shot.action}`, `道具状态：${props}`, shot.dialogue && `台词：${shot.dialogue}`,
     shot.prompt && `镜头指令：${shot.prompt}`, `整片风格：${style}`,
+    shot.cameraAngle && `镜头方位：${shot.cameraAngle}`, shot.cutReason && `分镜接续：${shot.cutReason}`,
   ].filter(Boolean).join('\n'),
   doubao: ({ shot, cast, place, props, style }) => [
     '请按下列约束生成单镜头画面或视频素材。',
     `角色固定设定：${cast}`, `拍摄场景：${place}`, `拍摄规格：景别 ${shot.framing}，时长 ${shot.duration} 秒`,
     `镜头中发生的事：${shot.action}`, `可见道具：${props}`, shot.dialogue && `人物说的话：${shot.dialogue}`,
     `画面要求：${shot.prompt ?? '突出叙事动作，保持背景自然'}`, `整体美术参考：${style}`,
+    shot.cameraAngle && `取景角度：${shot.cameraAngle}`, shot.cutReason && `前后镜头衔接：${shot.cutReason}`,
     '输出前核对角色的固定五官、发型及其他外观属性。',
   ].filter(Boolean).join('\n'),
 };
@@ -81,7 +93,7 @@ function ref<T>(entities: ReadonlyMap<string, T>, id: string, shot: Shot, field:
 export function createPromptPackage(project: Project, platform: Platform, episodes: readonly Episode[] = project.episodes): PromptPackage {
   const style = project.style?.text.trim() || '使用项目设定中的美术基调';
   return {
-    version: 1, platform, project: project.config.title,
+    version: 1, schemaVersion: 1, platform, project: project.config.title,
     episodes: episodes.map((episode) => ({
       id: episode.id, number: episode.number, name: episode.name,
       shots: episode.shots.map((shot) => {
@@ -97,6 +109,12 @@ export function createPromptPackage(project: Project, platform: Platform, episod
           : '按当前镜头描述确定环境';
         return {
           shotId: shot.id, durationSeconds: shot.duration, framing: shot.framing,
+          scene: shot.scene,
+          ...(shot.location ? { locationId: shot.location } : {}),
+          characterIds: shot.characters.map((person) => person.id), propIds: [...shot.props],
+          ...(shot.storyTime ? { storyTime: { ...shot.storyTime } } : {}),
+          ...(shot.cameraAngle !== undefined ? { cameraAngle: shot.cameraAngle } : {}),
+          ...(shot.cutReason !== undefined ? { cutReason: shot.cutReason } : {}),
           prompt: templates[platform]({
             shot, cast: cast || '无人出镜', place, props: props.join('；') || '无指定道具', style,
           }),
@@ -124,6 +142,24 @@ export function serializePromptPackage(pack: PromptPackage, format: ExportFormat
     for (const shot of episode.shots) {
       sections.push(`### ${shot.shotId} · ${heading(shot.framing)} · ${shot.durationSeconds} 秒\n\n${block(shot.prompt)}\n`);
     }
+  }
+  return sections.join('\n');
+}
+
+export function serializeCharactersLock(project: Project, format: ExportFormat, episodes?: readonly Episode[]): string {
+  const selected = episodes && new Set(episodes.flatMap((episode) => [
+    ...episode.characters, ...episode.shots.flatMap((shot) => shot.characters.map((person) => person.id)),
+  ]));
+  const characters = [...project.characters.values()].filter(({ id }) => !selected || selected.has(id))
+    .sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id));
+  if (format === 'json') return JSON.stringify({ schemaVersion: 1, project: project.config.title,
+    characters: characters.map(({ id, name, aliases, appearanceLock }) => ({ id, name, aliases, appearanceLock })),
+  }, null, 2) + '\n';
+  const sections = [`# ${heading(project.config.title)} · 角色锁定卡\n`];
+  for (const { id, name, aliases, appearanceLock } of characters) {
+    sections.push(`## ${heading(name)}（${id}）\n`);
+    if (aliases.length) sections.push(`别名：${aliases.map(heading).join('、')}\n`);
+    sections.push(block(Object.entries(appearanceLock).map(([key, value]) => `${key}：${value}`).join('\n')) + '\n');
   }
   return sections.join('\n');
 }

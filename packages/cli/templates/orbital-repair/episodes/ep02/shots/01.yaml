@@ -1,0 +1,12 @@
+id: s01
+duration: 5
+framing: 中景
+scene: receive
+location: outer-ring
+storyTime: {start: 5, end: 6}
+characters:
+  - {id: xu-yao, clothing: 墨白舱外服}
+props: [test-meter, relay-tab]
+cameraAngle: 轴线左侧
+action: 许遥把继电片送回原接槽，屏幕闪了一下。
+dialogue: "邹宁：五十秒。先送一条线回来。"

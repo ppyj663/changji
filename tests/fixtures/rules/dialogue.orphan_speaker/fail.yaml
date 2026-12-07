@@ -1,0 +1,10 @@
+shots:
+  - id: s01
+    duration: 4
+    framing: 中景
+    action: 开门
+    dialogue: |-
+      小乔：回来了？
+      阿海：回来啦。
+      阿海：是我。
+  - {id: s02, duration: 4, framing: 近景, action: 回头, dialogue: "小许：等一下。"}

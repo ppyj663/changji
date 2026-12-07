@@ -1,6 +1,6 @@
 {
   "name": "@changji/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "description": "场记，离线长篇故事与短剧连戏检查工具",
@@ -27,6 +27,7 @@
     "@changji/rules": "workspace:*",
     "@changji/exporters": "workspace:*",
     "commander": "14.0.3",
+    "yaml": "2.8.2",
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "rollup": "^4.53.0"

@@ -1,7 +1,10 @@
 import { fieldSource } from '@changji/types';
 import type { Diagnostic, Project, ProjectConfig, ProjectStats, Rule } from '@changji/types';
+import { locateProjectSource } from './load.js';
+import { sortDiagnostics } from './diagnostics.js';
 
-export { findProjectRoot, loadConfig, loadProject, ProjectError } from './load.js';
+export { findProjectRoot, loadConfig, loadEpisode, loadProject, ProjectError } from './load.js';
+export { sortDiagnostics } from './diagnostics.js';
 
 export function unknownRules(config: ProjectConfig, rules: readonly Rule[]): Diagnostic[] {
   const codes = new Set(rules.map((rule) => rule.code));
@@ -31,11 +34,10 @@ export function checkProject(project: Project, rules: readonly Rule[]): Diagnost
     rule.check(project, (source, message) => diagnostics.push({
       code: rule.code,
       severity: setting?.severity ?? rule.severity,
-      message, source, suggestion: rule.suggestion,
+      message, source: locateProjectSource(project, source), suggestion: rule.suggestion,
     }));
   }
-  return diagnostics.sort((a, b) =>
-    a.source.file.localeCompare(b.source.file) || a.source.line - b.source.line || a.code.localeCompare(b.code));
+  return sortDiagnostics(diagnostics);
 }
 
 export function getProjectStats(project: Project): ProjectStats {

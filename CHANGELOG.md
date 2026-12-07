@@ -1,8 +1,15 @@
 # 更新日志
 
-## 未发布
+## 0.2.0 · 2026-12-07
 
-- 补齐中文 Issue、Pull Request 模板与社区行为准则，加入 VS Code 语言扩展骨架。
+- 新增 `add character`、`add episode`、`add shot`、`generate shots` 和两条 `show` 命令。`fix` 支持预览及确认应用词表、固定外观修复。
+- 新增对白说话人、相邻镜头景别与越轴、未使用角色、无效或缺失镜头地点、剧本道具登记 5 条规则。
+- 增加科幻短剧《轨道维修工》及初始化模板。两个示例都可用 `init --template` 选择。
+- JSON 诊断按文件和位置稳定排序。`doctor` 识别缺失设定、空剧本和无镜头剧集，并支持严格模式。
+- 导出新增 `schemaVersion`、机位和剪辑接续信息、扩展分镜列及独立角色锁定卡。
+- VS Code 扩展支持场记 YAML 高亮、离线检查、保存刷新、Problems 诊断和本地 VSIX 打包。
+- 增加中文命令与修复手册，以及项目写入、诊断、导出、VS Code 集成和两个模板同步的回归测试。
+- 补齐中文 Issue、Pull Request 模板与社区行为准则。
 - 在 `examples/night-shift/` 提供完整示例，并增加从空项目编写第一集的教程。
 - 新增 `location.missing` 规则，提示同一连续场次中遗漏地点的镜头。
 - 新增 `changji doctor`，检查 Node.js 版本、项目文件布局和数据格式。

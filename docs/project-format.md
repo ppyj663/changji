@@ -12,11 +12,14 @@ rules:
     enabled: true
     severity: info
   prop.appear_disappear: false
+  shot.framing_jump: {maxStep: 3, checkReverseAngle: true}
 export:
   platforms: [jimeng, kling]
 ```
 
 `version` 与 `title` 必填。省略规则时按内置级别启用全部规则。规则可用布尔值简写，也可单独设置 `enabled` 和 `severity`。省略导出平台时选中全部四个平台。
+
+CLI 0.2.0 继续读取 `version: 1`。`bible/synopsis.md`、`bible/world.md` 和 `bible/style.md` 分别记录梗概、世界设定和美术基调。`doctor` 会提示缺少或留空的设定页。[规则配置](rules.md)
 
 ## 人物、地点和道具
 
@@ -68,6 +71,7 @@ shots:
   - id: s01
     duration: 5
     framing: 中景
+    cameraAngle: 轴线左侧
     scene: counter
     location: counter
     storyTime: {start: 118, end: 119}
@@ -92,14 +96,17 @@ shots:
 | 字段 | 用法 |
 | --- | --- |
 | `scene` | 连续场次标识。相邻镜头用同一个值时延续道具和服装状态，省略时为 `main`。 |
-| `location` | 当镜头需要具体地点时，填地点 id。`location.missing` 会提醒已标注地点的连续场次补齐各镜头的地点。 |
+| `location` | 填写已建卡并列入本集的地点 id。场次内遗漏、整段缺失和无效值由规则检查。 |
+| `cameraAngle` | 机位或方位描述，可省略。用 `轴线左侧`、`轴线右侧` 表示相对轴线的方位。 |
+| `cutReason` | 说明当前镜头如何接上一镜，填写后允许该处有意跳切，并一起导出。 |
 | `storyTime` | 与所在剧集时间线同单位的起止分钟，可省略。 |
 | `characters` | 出镜角色列表，角色 `id` 必填，`name` 用于检查姓名标注。`appearance` 写固定属性的镜头描述。 |
 | `clothing`、`makeup` | 当前角色服装、妆容，写在对应角色项下。 |
 | `changeReason` | 写在对应角色项下，解释该镜头发生的服装或妆容变化。 |
 | `props` | 镜头结束时仍处于当前场次连戏状态的道具 id，包含暂时在画外但仍在场的道具。省略视为空列表。 |
 | `propChanges` | 道具 `prop`、`action`（`enter` 或 `exit`）、`reason`。写在变化发生的镜头。 |
-| `dialogue`、`prompt` | 自由文本，用于词表检查与提示词导出。 |
+| `dialogue` | 台词文本。用 `姓名：台词` 标注说话人，多人对白可用 YAML 多行字符串，每行一个标签。 |
+| `prompt` | 自由文本，用于记录构图、灯光、轨迹等镜头指令。 |
 
 ## 术语和正文
 
@@ -112,3 +119,5 @@ terms:
 ```
 
 该规则扫描 `bible/` 顶层 Markdown、各集 `script.md` 正文，以及镜头的 `action`、`dialogue`、`prompt`。 `bible/style.md` 也供提示词导出使用。
+
+在剧本写 `【道具：黄铜钥匙】` 或 `【道具：brass-key】` 可标记需要出现在制作清单上的道具。道具建卡后，将 id 加入本集 `props`，出现在镜头中时也加入该镜头的 `props`。

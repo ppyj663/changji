@@ -2,13 +2,15 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import type { Dirent } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fieldSource } from '@changji/types';
-import type { Diagnostic, Episode, Located, NamedEntity, Project, ProjectConfig, Shot, TextDocument } from '@changji/types';
+import type { Diagnostic, Episode, Located, NamedEntity, Project, ProjectConfig, Shot, Source, TextDocument } from '@changji/types';
 import { parseCharacter, parseConfig, parseEntity, parseEpisode, parseShot, parseShots, parseTerms } from './model.js';
 import { projectFile, Validation } from './validation.js';
+import { sortDiagnostics } from './diagnostics.js';
 
 const configName = 'changji.yaml';
 const yamlExtensions = new Set(['.yaml', '.yml']);
 const cardExtensions = new Set([...yamlExtensions, '.md']);
+const projectReaders = new WeakMap<Project, Reader>();
 
 function errorCode(error: unknown): string | undefined {
   return error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
@@ -31,8 +33,18 @@ function frontMatter(raw: string) {
 
 class Reader {
   private readonly diagnostics: Diagnostic[] = [];
+  private readonly records = new Map<string, Validation>();
 
   constructor(readonly root: string) {}
+
+  locate(source: Source): Source {
+    if (!source.field) return source;
+    const record = this.records.get(source.file);
+    if (!record) return source;
+    const path = [...source.field.matchAll(/\.?(?:([^.[\]]+)|\[(\d+|"(?:\\.|[^"\\])*")\])/gu)]
+      .map(([, key, bracket]) => key ?? (bracket?.startsWith('"') ? JSON.parse(bracket) as string : Number(bracket)));
+    return { ...record.source(path), field: source.field };
+  }
 
   issue(code: string, file: string, message: string, suggestion: string, line = 1, field?: string): void {
     this.diagnostics.push({ code, severity: 'error', source: { file: projectFile(file), line, field }, message, suggestion });
@@ -40,8 +52,7 @@ class Reader {
 
   finish(): void {
     if (this.diagnostics.length > 0) {
-      this.diagnostics.sort((a, b) => a.source.file.localeCompare(b.source.file) || a.source.line - b.source.line);
-      throw new ProjectError(this.diagnostics);
+      throw new ProjectError(sortDiagnostics(this.diagnostics));
     }
   }
 
@@ -94,8 +105,10 @@ class Reader {
     }
 
     const issueCount = this.diagnostics.length;
-    const validation = new Validation(raw, projectFile(path), this.diagnostics, offset);
+    const file = projectFile(path);
+    const validation = new Validation(raw, file, this.diagnostics, offset);
     if (this.diagnostics.length > issueCount) return;
+    this.records.set(file, validation);
     return parse(validation);
   }
 
@@ -105,7 +118,7 @@ class Reader {
       const id = key(value);
       const previous = result.get(id);
       if (previous) {
-        const source = fieldSource(value, field);
+        const source = this.locate(fieldSource(value, field));
         this.issue('project.duplicate', source.file, `“${id}”与 ${previous.source.file} 中的记录重复。`,
           '使用唯一标识或序号。', source.line, source.field);
       }
@@ -142,6 +155,13 @@ async function readEpisode(reader: Reader, directory: string): Promise<Episode |
   }
   reader.unique(shots, (item) => item.id, 'id');
   return { ...episode, script, shots };
+}
+
+export async function loadEpisode(directory: string): Promise<Episode> {
+  const reader = new Reader(resolve(directory));
+  const episode = await readEpisode(reader, '.');
+  reader.finish();
+  return episode!;
 }
 
 export async function findProjectRoot(start = process.cwd()): Promise<string | undefined> {
@@ -188,8 +208,14 @@ export async function loadProject(path: string): Promise<Project> {
   reader.finish();
 
   const documents = bible.filter((entry) => entry !== undefined);
-  return {
+  const project: Project = {
     root, config, characters, locations, props, glossary: glossary ?? [], bible: documents,
     episodes: orderedEpisodes, style: documents.find((page) => basename(page.source.file) === 'style.md'),
   };
+  projectReaders.set(project, reader);
+  return project;
+}
+
+export function locateProjectSource(project: Project, source: Source): Source {
+  return projectReaders.get(project)?.locate(source) ?? source;
 }

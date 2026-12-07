@@ -6,7 +6,19 @@ import { checkProject, loadProject } from '../packages/core/dist/index.js';
 import { builtinRules } from '../packages/rules/dist/index.js';
 import { fixtureProject, fixtureRoot, replace, sampleRoot } from './helpers.mjs';
 
-for (const rule of builtinRules) {
+const editorialFixtures = {
+  'dialogue.orphan_speaker': { target: 'episodes/ep01/shots.yaml', fields: ['shots[0].dialogue', 'shots[1].dialogue'] },
+  'shot.framing_jump': { target: 'episodes/ep01/shots.yaml', fields: ['shots[1].framing', 'shots[1].cameraAngle'] },
+  'character.unused': { target: 'characters/spare.yaml', fields: ['id'], async prepare(root) {
+    await replace(join(root, 'episodes/ep01/script.md'), '林乔靠在', '值守通知林乔，她靠在');
+  } },
+  'location.undefined_in_shot': { target: 'episodes/ep01/shots.yaml', fields: ['shots[0].location', 'shots[1].location', 'shots[2].location'] },
+  'prop.unregistered_mention': { target: 'episodes/ep01/script.md', lines: [6, 7], async prepare(root) {
+    await replace(join(root, 'episodes/ep01/episode.yaml'), '[key, ticket]', '[key]');
+  } },
+};
+
+for (const rule of builtinRules.filter(({ code }) => !Object.hasOwn(editorialFixtures, code))) {
   for (const variant of ['pass', 'fail']) {
     test(`${rule.code} · ${variant}`, async (t) => {
       const root = await fixtureProject(t);
@@ -31,6 +43,57 @@ for (const rule of builtinRules) {
     });
   }
 }
+
+for (const [code, fixture] of Object.entries(editorialFixtures)) {
+  const rule = builtinRules.find((entry) => entry.code === code);
+  for (const variant of ['pass', 'fail']) {
+    test(`${code} · ${variant}`, async (t) => {
+      const root = await fixtureProject(t);
+      await copyFile(join(fixtureRoot, 'rules', code, variant + (fixture.target.endsWith('.md') ? '.md' : '.yaml')), join(root, fixture.target));
+      if (code === 'character.unused' || variant === 'fail') await fixture.prepare?.(root);
+      const project = await loadProject(root);
+      const issues = checkProject(project, [rule]);
+      if (variant === 'pass') return assert.deepEqual(issues, []);
+      assert.deepEqual(issues.map((issue) => fixture.lines ? issue.source.line : issue.source.field), fixture.lines ?? fixture.fields);
+      for (const issue of issues) {
+        assert.equal(issue.code, code);
+        assert.equal(issue.severity, rule.severity);
+        assert.equal(issue.source.file, fixture.target);
+        assert.match(issue.suggestion, /\p{Script=Han}/u);
+      }
+      project.config.rules[code] = { enabled: true, severity: 'info' };
+      assert.ok(checkProject(project, [rule]).every(({ severity }) => severity === 'info'));
+      project.config.rules[code].enabled = false;
+      assert.deepEqual(checkProject(project, [rule]), []);
+    });
+  }
+}
+
+test('景别跳切阈值和越轴采用 changji.yaml 中的设置', async (t) => {
+  const root = await fixtureProject(t);
+  await copyFile(join(fixtureRoot, 'rules/shot.framing_jump/fail.yaml'), join(root, 'episodes/ep01/shots.yaml'));
+  const config = join(root, 'changji.yaml');
+  await replace(config, 'rules: {}', 'rules:\n  shot.framing_jump: {maxStep: 5, checkReverseAngle: false}');
+  const rule = builtinRules.filter(({ code }) => code === 'shot.framing_jump');
+  assert.deepEqual(checkProject(await loadProject(root), rule), []);
+  await replace(config, 'maxStep: 5', 'maxStep: -1');
+  await assert.rejects(loadProject(root), (error) => error.diagnostics[0].source.field.endsWith('.maxStep'));
+});
+
+test('场次遗漏与无效地点使用独立诊断，未知地点只报一次', async (t) => {
+  const root = await fixtureProject(t);
+  await writeFile(join(root, 'episodes/ep01/shots.yaml'), [
+    'shots:',
+    '  - {id: s01, duration: 4, framing: 中景, action: 开门, location: shop}',
+    '  - {id: s02, duration: 4, framing: 近景, action: 抬头}',
+    '  - {id: s03, duration: 4, framing: 近景, action: 转身, location: street}',
+    '  - {id: s04, duration: 4, framing: 中景, action: 进屋, scene: upstairs}',
+  ].join('\n'));
+  const issues = checkProject(await loadProject(root), builtinRules);
+  assert.deepEqual(issues.filter(({ source }) => source.field?.endsWith('.location')).map(({ code, source }) => [code, source.field]), [
+    ['location.missing', 'shots[1].location'], ['location.undefined_in_shot', 'shots[2].location'], ['location.undefined_in_shot', 'shots[3].location'],
+  ]);
+});
 
 test('示例恰有两处练习问题，并支持规则关闭和降级', async () => {
   const project = await loadProject(sampleRoot);

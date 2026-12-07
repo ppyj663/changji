@@ -1,5 +1,11 @@
 {
   "name": "Changji YAML",
   "scopeName": "source.changji",
-  "patterns": [{ "include": "source.yaml" }]
+  "patterns": [
+    {
+      "match": "^\\s*(?:-\\s+)?(appearanceLock|appearance|storyTime|targetDuration|cameraAngle|cutReason|propChanges|framing|duration|location|dialogue|action|prompt)(?=\\s*:)",
+      "captures": { "1": { "name": "keyword.other.changji.yaml" } }
+    },
+    { "include": "source.yaml" }
+  ]
 }

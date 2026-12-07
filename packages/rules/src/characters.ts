@@ -5,6 +5,10 @@ function appearanceValue(text: string): string {
   return text.normalize('NFKC').replace(/\s+/gu, ' ').toLowerCase();
 }
 
+export function appearanceValuesMatch(left: string, right: string): boolean {
+  return appearanceValue(left) === appearanceValue(right);
+}
+
 export const appearanceDrift: Rule = {
   code: 'character.appearance_drift',
   description: '镜头中的固定外观属性与角色卡或同角色的早期镜头描述冲突。',
@@ -24,7 +28,7 @@ export const appearanceDrift: Rule = {
           for (const [key, value] of Object.entries(appearance.appearance)) {
             const baseline = expected.get(key);
             if (baseline === undefined) expected.set(key, value);
-            else if (appearanceValue(value) !== appearanceValue(baseline)) {
+            else if (!appearanceValuesMatch(value, baseline)) {
               report(fieldSource(appearance, `appearance[${JSON.stringify(key)}]`),
                 `“${character.name}”的${key}记作“${value}”，已记录为“${baseline}”。`);
             }

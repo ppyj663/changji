@@ -1,0 +1,4 @@
+shots:
+  - {id: s01, duration: 4, framing: 中景, location: ghost, action: 开门}
+  - {id: s02, duration: 4, framing: 近景, location: " ", action: 回头}
+  - {id: s03, duration: 4, framing: 大远景, scene: exterior, action: 早晨}

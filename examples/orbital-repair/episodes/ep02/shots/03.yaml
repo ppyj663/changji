@@ -1,0 +1,13 @@
+id: s03
+duration: 6
+framing: 大远景
+scene: receive
+location: outer-ring
+storyTime: {start: 7, end: 8}
+characters:
+  - {id: xu-yao, clothing: 墨白舱外服}
+props: [test-meter, relay-tab, bridge-clip]
+cameraAngle: 外环监控视角
+cutReason: 从夹线特写跳到站外监控，交代地影扫过外环的尺度。
+action: 地影越过外环，许遥的头盔灯成了画面里唯一的亮点。
+prompt: 摄影机静止，让阴影移动。

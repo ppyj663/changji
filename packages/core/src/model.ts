@@ -27,7 +27,19 @@ export function parseConfig(v: Validation): ProjectConfig {
       if (options.severity !== undefined && severity === undefined) {
         v.problem(['rules', code, 'severity'], '未知严重级别。', '从 error、warn、info 中选择。');
       }
-      return [code, { enabled: options.enabled !== false, severity }];
+      const result: RuleSetting = { enabled: options.enabled !== false, severity };
+      if (code === 'shot.framing_jump') {
+        const { maxStep, checkReverseAngle } = options;
+        if (maxStep !== undefined) {
+          if (typeof maxStep === 'number' && Number.isInteger(maxStep) && maxStep >= 0 && maxStep <= 6) result.maxStep = maxStep;
+          else v.problem(['rules', code, 'maxStep'], '景别步数应为 0 至 6 的整数。', '例如填写 3，允许相差三档的景别。');
+        }
+        if (checkReverseAngle !== undefined) {
+          if (typeof checkReverseAngle === 'boolean') result.checkReverseAngle = checkReverseAngle;
+          else v.problem(['rules', code, 'checkReverseAngle'], '越轴检查开关应为 true 或 false。', '填写 YAML 布尔值。');
+        }
+      }
+      return [code, result];
     }),
   );
   const configured = data.export === undefined ? {} : v.object(data.export, ['export']);
@@ -174,8 +186,11 @@ function shot(v: Validation, entry: unknown, path: DataPath): Shot {
     id: v.id(data.id, [...path, 'id']),
     duration: v.positive(data.duration, [...path, 'duration']),
     framing: v.string(data.framing, [...path, 'framing']),
+    cameraAngle: v.optionalString(data.cameraAngle, [...path, 'cameraAngle']),
+    cutReason: v.optionalString(data.cutReason, [...path, 'cutReason']),
     scene: data.scene === undefined ? 'main' : v.id(data.scene, [...path, 'scene']),
-    location: data.location === undefined ? undefined : v.id(data.location, [...path, 'location']),
+    location: data.location === undefined ? undefined : data.location === null ? ''
+      : typeof data.location === 'string' ? data.location.trim() : v.string(data.location, [...path, 'location']),
     storyTime: data.storyTime === undefined ? undefined : timeRange(v, v.object(data.storyTime, timePath), timePath),
     characters: unique(v, v.list(data.characters, charactersPath, true)
       .map((item, index) => shotCharacter(v, item, [...charactersPath, index])), charactersPath, (item) => item.id, 'id'),

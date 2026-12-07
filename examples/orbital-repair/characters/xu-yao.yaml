@@ -1,0 +1,11 @@
+id: xu-yao
+name: 许遥
+aliases: [遥工]
+appearanceLock:
+  脸部: 左眉尾有三角形旧伤
+  发型: 黑色短发贴耳
+  航服标记: 右肩两条褪色的橙色横线
+personality: 习惯先把痕迹记下来，再动手更换元件。
+relationships:
+  - character: zou-ning
+    description: 邹宁是她第一次出舱时的值守员。

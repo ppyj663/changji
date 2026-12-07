@@ -1,0 +1,8 @@
+version: 1
+title: 轨道维修工
+rules:
+  shot.framing_jump:
+    maxStep: 3
+    checkReverseAngle: true
+export:
+  platforms: [jimeng, kling, xiaoyunque, doubao]

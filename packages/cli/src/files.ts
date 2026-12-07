@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, rename, rmdir, rm, unlink, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { copyFile, link, lstat, mkdir, mkdtemp, readFile, readdir, rename, rmdir, rm, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export class CliError extends Error {
@@ -9,18 +9,28 @@ export class CliError extends Error {
   }
 }
 
-function existsError(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'EEXIST';
+export function hasErrorCode(error: unknown, code: string): boolean {
+  return error instanceof Error && 'code' in error && error.code === code;
 }
 
-export async function initProject(path: string, empty: boolean): Promise<string> {
+export const templateNames = ['empty', 'night-shift', 'orbital-repair'] as const;
+
+export function templateDirectory(name: string): string {
+  if (!templateNames.some((template) => template === name)) {
+    throw new CliError('template.unknown', `找不到模板“${name}”。可选 ${templateNames.join('、')}。`);
+  }
+  return fileURLToPath(new URL(`../templates/${name}/`, import.meta.url));
+}
+
+export async function initProject(path: string, name: string): Promise<string> {
+  const template = templateDirectory(name);
   const target = resolve(path);
   await mkdir(target, { recursive: true });
   const lock = join(target, '.changji-init');
   try {
     await mkdir(lock);
   } catch (error) {
-    if (existsError(error)) throw new CliError('init.busy', '目录正在初始化。请等待当前操作结束。');
+    if (hasErrorCode(error, 'EEXIST')) throw new CliError('init.busy', '目录正在初始化。请等待当前操作结束。');
     throw error;
   }
 
@@ -46,7 +56,6 @@ export async function initProject(path: string, empty: boolean): Promise<string>
     if (existing.some((entry) => entry !== '.git' && entry !== '.changji-init')) {
       throw new CliError('init.target_not_empty', '初始化需要空目录（可以已有 .git）。请选择新目录或空目录。');
     }
-    const template = fileURLToPath(new URL(`../templates/${empty ? 'empty' : 'night-shift'}/`, import.meta.url));
     await copy(template, target, true);
     // 配置最后写入，读取方看到配置时，项目文件已就绪。
     await copyFile(join(template, 'changji.yaml'), join(target, 'changji.yaml'), constants.COPYFILE_EXCL);
@@ -58,6 +67,61 @@ export async function initProject(path: string, empty: boolean): Promise<string>
     throw error;
   } finally {
     await rmdir(lock);
+  }
+}
+
+export async function withProjectLock<T>(root: string, operation: () => Promise<T>): Promise<T> {
+  const lock = join(root, '.changji-write');
+  try {
+    await mkdir(lock);
+  } catch (error) {
+    if (hasErrorCode(error, 'EEXIST')) throw new CliError('project.write_busy', '项目已有场记写入任务。请等它完成后重试。');
+    throw error;
+  }
+  try {
+    return await operation();
+  } finally {
+    await rmdir(lock);
+  }
+}
+
+export async function projectPath(root: string, file: string, allowMissing = false): Promise<string> {
+  const segments = file.split('/');
+  let path = root;
+  for (const [index, segment] of segments.entries()) {
+    if (!segment || segment === '.' || segment === '..' || /[\\:]/u.test(segment)) {
+      throw new CliError('project.unsafe_path', `项目内路径无效：${file}。`);
+    }
+    path = join(path, segment);
+    const info = await lstat(path).catch((error: unknown) => {
+      if (allowMissing && hasErrorCode(error, 'ENOENT')) return undefined;
+      throw error;
+    });
+    if (info && (info.isSymbolicLink() || (index < segments.length - 1 && !info.isDirectory()))) {
+      throw new CliError('project.unsafe_path', `写入路径包含链接或无效目录：${file}。`);
+    }
+  }
+  return path;
+}
+
+export async function safeWrite(path: string, content: string, previous?: string): Promise<void> {
+  const staging = await mkdtemp(join(dirname(path), '.changji-write-'));
+  const temporary = join(staging, 'data');
+  try {
+    await writeFile(temporary, content, {
+      encoding: 'utf8', mode: previous === undefined ? undefined : (await lstat(path)).mode & 0o777,
+    });
+    if (previous === undefined) {
+      await link(temporary, path);
+    } else {
+      if (await readFile(path, 'utf8') !== previous) {
+        throw new CliError('project.changed_during_write', `文件在操作期间变化：${path}。请重新运行命令。`);
+      }
+      await rename(temporary, path);
+    }
+  } finally {
+    await unlink(temporary).catch((error: unknown) => { if (!hasErrorCode(error, 'ENOENT')) throw error; });
+    await rmdir(staging);
   }
 }
 

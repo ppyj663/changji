@@ -1,0 +1,6 @@
+id: spare
+name: 还未出场的杨帆
+aliases: [杨工]
+appearanceLock: {眼镜: 椭圆镜框}
+relationships:
+  - {character: lin, description: 同事}
