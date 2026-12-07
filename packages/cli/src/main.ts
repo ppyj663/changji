@@ -7,6 +7,7 @@ import { platforms } from '@changji/types';
 import type { Platform, Project, RuleSetting } from '@changji/types';
 import { runCheck, showDiagnostics } from './check.js';
 import type { CheckOptions } from './check.js';
+import { draftProject } from './draft.js';
 import { CliError, initProject, writeExports } from './files.js';
 import { importScreenplay } from './import.js';
 import { doctorDiagnostics, registerProjectCommands } from './project-commands.js';
@@ -114,6 +115,17 @@ program.command('import')
   .option('--dry-run', '列出将生成的文件，不写入磁盘')
   .option('--force', '备份并替换现有场记项目（目录自身不能含 .git）')
   .action(importScreenplay);
+
+program.command('draft')
+  .description('从一句或一段创意离线生成短剧项目，含分集剧本、资料卡和逐镜分镜。')
+  .argument('[路径]', '目标目录，省略时使用当前目录下的 changji-draft')
+  .option('--idea <文本>', '创意正文，与 --idea-file 二选一')
+  .option('--idea-file <文件>', '从 UTF-8 文件读取创意正文')
+  .option('--episodes <集数>', '生成 4 至 12 集，默认为 8 集')
+  .option('--genre <类型>', '选择悬疑、都市、科幻、喜剧等语气，省略时从创意推断')
+  .option('--title <剧名>', '覆盖推断的剧名')
+  .option('--force', '备份并替换现有场记项目（目录自身不能含 .git）')
+  .action(draftProject);
 
 projectCommand('check', '检查项目格式、引用和连戏，显示位置及修复建议。', 'validate')
   .option('--strict', '有警告时也返回非零退出码')

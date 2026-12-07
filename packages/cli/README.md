@@ -4,7 +4,7 @@
 
 ```sh
 changji --help
-changji init ./my-show --template orbital-repair
+changji draft ./my-show --idea "凌晨便利店里，一个客人怎么也不走"
 changji doctor ./my-show
 changji check ./my-show --format json
 changji review ./my-show
@@ -12,6 +12,6 @@ changji fix ./my-show --dry-run
 changji export ./my-show --platform jimeng,kling,generic --shot-list
 ```
 
-可先用 `import` 将中文剧本转换为场记项目。默认初始化示例是《夜班便利店》，也可选《轨道维修工》和空骨架。`add` 可增补项目资料，`review` 可逐条处理诊断。`watch` 在源文件变化后复查，`report` 生成中文 Markdown。Markdown 导出包含可逐镜复制的提示词和角色一致性卡，也支持 JSON 和分镜 CSV。
+`draft` 离线生成 4–12 集、角色和场景资料、剧本及分镜，无需 API Key。已有中文剧本可用 `import` 转换。`add` 可增补项目资料，`review` 可逐条处理诊断。`watch` 在源文件变化后复查，`report` 生成中文 Markdown。Markdown 导出包含可逐镜复制的提示词和角色一致性卡，也支持 JSON 和分镜 CSV。
 
 运行环境为 Node.js 22.13 或更新版本。

@@ -51,7 +51,7 @@ test('语言高亮和保存触发只识别场记项目的数据路径', async ()
   assert.equal(isProjectText('episodes/ep01/script.md'), true);
   assert.equal(isProjectText('README.md'), false);
   const packageJson = JSON.parse(await readFile(join(workspace, 'extensions/vscode/package.json'), 'utf8'));
-  assert.equal(packageJson.version, '0.4.0');
+  assert.equal(packageJson.version, '0.5.0');
   assert.equal(packageJson.contributes.commands[0].command, 'changji.check');
   assert.equal(packageJson.capabilities.untrustedWorkspaces.supported, false);
 });

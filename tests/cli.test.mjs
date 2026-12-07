@@ -121,7 +121,7 @@ test('分集导出可附带一份可用电子表格打开的 CSV', async (t) => 
 });
 
 test('根命令、子命令和所有别名的帮助为简体中文', () => {
-  for (const command of ['', 'init', 'check', 'review', 'validate', 'prompt', 'export', 'status', 'overview',
+  for (const command of ['', 'init', 'import', 'draft', 'check', 'review', 'validate', 'prompt', 'export', 'status', 'overview',
     'characters', 'cast', 'episodes', 'list', 'stats', 'rules', 'doctor']) {
     const { stdout } = cli([...(command ? [command] : []), '--help']);
     assert.match(stdout, /^用法：changji/u);
@@ -129,7 +129,7 @@ test('根命令、子命令和所有别名的帮助为简体中文', () => {
     assert.match(stdout, /显示帮助/u);
     assert.doesNotMatch(stdout, /\[options\]|Usage:|Arguments:|^  path\s/mu);
   }
-  assert.match(cli(['--version']).stdout, /^0\.4\.0\s*$/u);
+  assert.match(cli(['--version']).stdout, /^0\.5\.0\s*$/u);
   assert.match(cli(['unknown'], { status: 2 }).stderr, /\[cli\.usage\].*未知命令/u);
   assert.match(cli(['check', '--format'], { status: 2 }).stderr, /缺少参数值/u);
 });

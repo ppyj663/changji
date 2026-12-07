@@ -1,6 +1,20 @@
 ﻿# 场记 / changji
 
-场记 0.4.0 是一款离线短剧制作 CLI。导入剧本后，它用 YAML 和 Markdown 登记角色、道具和镜头，找出外观、用词及连戏问题，支持逐条审改，并生成可直接复制到即梦、可灵或其他制作工具的分镜提示词。
+场记 0.5.0 是一款离线短剧制作 CLI。一句创意就能生成含设定、角色、分集剧本和逐镜动作对白的场记项目。用 YAML 和 Markdown 编辑项目，检查连戏并逐条审改，再导出即梦、可灵和通用分镜提示词。
+
+## 从一句创意开始
+
+```powershell
+changji draft .\my-show --idea "凌晨便利店里，一个客人怎么也不走" --episodes 8 --genre 悬疑
+changji check .\my-show
+changji review .\my-show
+changji fix .\my-show --dry-run
+changji export .\my-show --platform jimeng,kling,generic
+```
+
+`draft` 完全在本地运行，无需 API Key。默认生成 8 集，可选 4–12 集。生成后从 `bible/synopsis.md` 看全剧梗概，从 `episodes/ep01/script.md` 看第一集动作和对白。`check` 查引用、连戏和术语。`review` 可逐条接受安全修复，批量修复可用 `fix --yes` 写入。导出结果在 `my-show/exports/`。
+
+已有中文剧本时，用 `changji import .\剧本.md .\my-show` 建项目，再运行相同的检查和导出命令。[剧本导入](docs/import.md)
 
 ---
 
@@ -57,7 +71,7 @@ cd changji
 
 ---
 
-## 快速开始
+## 从现有剧本开始
 
 ```powershell
 changji import .\examples\scripts\凌晨四点十七分.md .\my-show
@@ -67,7 +81,7 @@ changji fix .\my-show --dry-run
 changji export .\my-show --episode ep01 --platform jimeng,kling,generic
 ```
 
-导入样例会根据人物小传识别「小许」和「ZHOU JING」的正式角色，并为防水回执袋等道具建卡。样例留了一处待补地点，也有相邻镜头的道具进出需要核对。审阅时按 `a` 接受当前安全修复、`s` 跳过、`i` 忽略、`q` 退出。批量修复先看预览，确认后用 `fix --yes` 写入。旧项目可在 `.gitignore` 加上 `.changji/`，把忽略状态留在本机。
+导入样例会根据人物小传识别「小许」和「ZHOU JING」的正式角色，并为防水回执袋等道具建卡。样例留了一处待补地点，也有相邻镜头的道具进出需要核对。审阅时按 `a` 接受当前安全修复、`s` 跳过、`i` 忽略、`q` 退出。旧项目可在 `.gitignore` 加上 `.changji/`，把忽略状态留在本机。
 
 在 `my-show/exports/` 打开对应平台的 `prompts-*-ep01.md`，复制目标镜头的代码块。用 `characters-lock-ep01.md` 核对固定外观和本集服化，补齐标为「待补充」的制作信息。自动检查适合在每次修改后复跑。
 
@@ -86,6 +100,7 @@ changji review .\examples\four-seventeen --once
 
 | 命令 | 作用 |
 | --- | --- |
+| `draft [路径] --idea <创意>` | 从一句创意离线生成完整短剧项目 |
 | `import <剧本> [目录]` | 从普通剧本生成场记项目 |
 | `check [路径]` | 连戏 / 一致性检查（`--format json`） |
 | `review [路径]` | 逐条审改（`--once` 看下一条，`--json` 取列表） |

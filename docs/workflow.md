@@ -1,5 +1,19 @@
 # 从建档到审片
 
+## 从创意到可审阅的短剧
+
+```sh
+changji draft ./night-story --idea "凌晨便利店里，一个客人怎么也不走" --episodes 8 --genre 悬疑
+changji check ./night-story
+changji review ./night-story
+changji fix ./night-story --dry-run
+changji export ./night-story --platform jimeng,kling,generic --shot-list
+```
+
+打开 `bible/synopsis.md` 核对一句话故事和全季的开端、反转、抉择和结局。`characters/` 记录人物关系和固定外观，`bible/world.md` 和 `bible/style.md` 记录故事规则和拍摄语气。每集的 `episode.yaml` 含纪要和收尾，`script.md` 可供通读，`shots.yaml` 用于检查和导出逐镜动作、对白和服装。改写一段镜头时，记得同步对应剧本。新增人物或道具时，在资料卡、本集清单和相关镜头中登记。
+
+从文件读创意可用 `--idea-file ./idea.txt`。本地生成会根据创意匹配故事结构，并沿主题编排主线和支线。详细选项和写入规则见命令手册。[`draft` 命令](commands.md#draft)
+
 ## 导入、检查、审改和导出
 
 如果你手里已经有中文剧本或分镜稿，不必先手写 YAML：

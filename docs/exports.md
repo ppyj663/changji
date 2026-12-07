@@ -6,7 +6,7 @@ changji export ./my-show --platform all
 changji prompt ./my-show -p kling,doubao -e ep02 -f json -o review --shot-list --characters-lock
 ```
 
-场记 0.4.0 默认把 Markdown 写到项目内的 `exports/`。平台来自 `changji.yaml` 的 `export.platforms`，省略该配置时使用即梦、可灵和通用。相对的 `--out` 路径以项目根目录为准，也可传绝对路径。默认输出每个平台一份提示词和一份角色一致性卡。
+场记 0.5.0 默认把 Markdown 写到项目内的 `exports/`。平台来自 `changji.yaml` 的 `export.platforms`，省略该配置时使用即梦、可灵和通用。相对的 `--out` 路径以项目根目录为准，也可传绝对路径。默认输出每个平台一份提示词和一份角色一致性卡。
 
 | 平台 | 标识 | 模板侧重点 |
 | --- | --- | --- |
