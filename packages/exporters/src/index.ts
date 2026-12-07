@@ -1,10 +1,11 @@
 import { fieldSource } from '@changji/types';
-import type { Character, CharacterInShot, Episode, Platform, Project, Shot, TimeRange } from '@changji/types';
+import type { Character, Episode, Platform, Project, Shot, TimeRange } from '@changji/types';
+import { episodeWardrobes, shotsWithWardrobe } from './wardrobe.js';
 
 export { serializeShotList } from './shot-list.js';
 
 export const platformNames: Record<Platform, string> = {
-  jimeng: '即梦', kling: '可灵', xiaoyunque: '小云雀', doubao: '豆包',
+  jimeng: '即梦', kling: '可灵', generic: '通用', xiaoyunque: '小云雀', doubao: '豆包',
 };
 
 export type ExportFormat = 'md' | 'json';
@@ -54,6 +55,14 @@ const templates: Record<Platform, (context: PromptContext) => string> = {
     `在场道具：${props}`, `光线与质感参考：${style}`, shot.dialogue && `对白节拍：${shot.dialogue}`,
     '连续性要求：保持面部、发型和标记稳定，服装和道具按镜头设定呈现。',
   ].filter(Boolean).join('\n'),
+  generic: ({ shot, cast, place, props, style }) => [
+    `生成一个 ${shot.duration} 秒的${shot.framing}镜头。`,
+    `角色与服化：${cast}`, `地点：${place}`, `可见道具：${props}`,
+    `动作：${shot.action}`, shot.dialogue && `对白：${shot.dialogue}`,
+    shot.cameraAngle && `机位：${shot.cameraAngle}`, shot.prompt && `构图与细节：${shot.prompt}`,
+    shot.cutReason && `与相邻镜头的衔接：${shot.cutReason}`, `视觉风格：${style}`,
+    '连续性要求：保持固定外观、当前服装妆容及道具状态一致。',
+  ].filter(Boolean).join('\n'),
   xiaoyunque: ({ shot, cast, place, props, style }) => [
     '生成单个分镜片段，保留前后镜头可接续的动作。',
     `角色锚点：${cast}`, `分镜规格：${shot.framing} / ${shot.duration} 秒`, `场景：${place}`,
@@ -75,10 +84,11 @@ export class PromptError extends Error {
   readonly code = 'export.unresolved_reference';
 }
 
-function characterPrompt(character: Character, person: CharacterInShot): string {
-  const lock = Object.entries(character.appearanceLock).map(([attribute, value]) => `${attribute}=${value}`).join('，');
-  const wardrobe = [person.clothing && `服装=${person.clothing}`, person.makeup && `妆容=${person.makeup}`].filter(Boolean);
-  return `${character.name}（${[lock, ...wardrobe].join('；')}）`;
+function characterPrompt(character: Character, person?: { clothing?: string; makeup?: string }): string {
+  const lock = Object.entries(character.appearanceLock).filter(([, value]) => value !== '待补充')
+    .map(([attribute, value]) => `${attribute}=${value}`).join('，');
+  const wardrobe = [person?.clothing && `服装=${person.clothing}`, person?.makeup && `妆容=${person.makeup}`].filter(Boolean);
+  return `${character.name}（${[lock || '固定外观待补', ...wardrobe].join('；')}）`;
 }
 
 function ref<T>(entities: ReadonlyMap<string, T>, id: string, shot: Shot, field: string): T {
@@ -91,14 +101,14 @@ function ref<T>(entities: ReadonlyMap<string, T>, id: string, shot: Shot, field:
 }
 
 export function createPromptPackage(project: Project, platform: Platform, episodes: readonly Episode[] = project.episodes): PromptPackage {
-  const style = project.style?.text.trim() || '使用项目设定中的美术基调';
+  const style = project.style?.text.trim() || '保持相邻镜头的光线与质感一致';
   return {
     version: 1, schemaVersion: 1, platform, project: project.config.title,
     episodes: episodes.map((episode) => ({
       id: episode.id, number: episode.number, name: episode.name,
-      shots: episode.shots.map((shot) => {
+      shots: [...shotsWithWardrobe(episode)].map(({ shot, wardrobe }) => {
         const cast = shot.characters.map((person, index) =>
-          characterPrompt(ref(project.characters, person.id, shot, `characters[${index}].id`), person)).join('；');
+          characterPrompt(ref(project.characters, person.id, shot, `characters[${index}].id`), wardrobe.get(person.id))).join('；');
         const location = shot.location ? ref(project.locations, shot.location, shot, 'location') : undefined;
         const props = shot.props.map((id, index) => {
           const prop = ref(project.props, id, shot, `props[${index}]`);
@@ -152,14 +162,32 @@ export function serializeCharactersLock(project: Project, format: ExportFormat, 
   ]));
   const characters = [...project.characters.values()].filter(({ id }) => !selected || selected.has(id))
     .sort((a, b) => a.id < b.id ? -1 : Number(a.id > b.id));
+  const byEpisode = (episodes ?? project.episodes).map((episode) => ({ episode, wardrobe: episodeWardrobes(episode) }));
+  const cards = characters.map(({ id, name, aliases, appearanceLock }) => ({
+    id, name, aliases, appearanceLock,
+    wardrobe: byEpisode.flatMap(({ episode, wardrobe }) => {
+      const looks = wardrobe.get(id);
+      return looks ? [{ episodeId: episode.id, episodeNumber: episode.number, episodeName: episode.name, looks }] : [];
+    }),
+  }));
   if (format === 'json') return JSON.stringify({ schemaVersion: 1, project: project.config.title,
-    characters: characters.map(({ id, name, aliases, appearanceLock }) => ({ id, name, aliases, appearanceLock })),
+    characters: cards,
   }, null, 2) + '\n';
-  const sections = [`# ${heading(project.config.title)} · 角色锁定卡\n`];
-  for (const { id, name, aliases, appearanceLock } of characters) {
+  const sections = [`# ${heading(project.config.title)} · 角色一致性卡\n`];
+  for (const { id, name, aliases, appearanceLock, wardrobe } of cards) {
     sections.push(`## ${heading(name)}（${id}）\n`);
     if (aliases.length) sections.push(`别名：${aliases.map(heading).join('、')}\n`);
-    sections.push(block(Object.entries(appearanceLock).map(([key, value]) => `${key}：${value}`).join('\n')) + '\n');
+    const fixed = Object.entries(appearanceLock).map(([key, value]) => `${key}：${value}`).join('\n') || '待补充';
+    sections.push(`### 固定外观\n\n${block(name + '\n' + fixed)}\n`);
+    for (const { episodeId, episodeNumber, episodeName, looks } of wardrobe) {
+      sections.push(`### 第 ${episodeNumber} 集 · ${heading(episodeName)}（${episodeId}）服装与妆容锁定\n`);
+      if (!looks.length) sections.push('本集尚无该角色的出镜服化记录。\n');
+      for (const { scene, shotIds, clothing, makeup, changeReason } of looks) {
+        const text = [name, `场次 ${scene} · 镜头 ${shotIds.join('、')}`,
+          `服装：${clothing ?? '待补充'}`, `妆容：${makeup ?? '待补充'}`, changeReason && `变化说明：${changeReason}`];
+        sections.push(block(text.filter(Boolean).join('\n')) + '\n');
+      }
+    }
   }
   return sections.join('\n');
 }

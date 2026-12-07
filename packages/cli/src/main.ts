@@ -11,6 +11,7 @@ import { CliError, initProject, writeExports } from './files.js';
 import { importScreenplay } from './import.js';
 import { doctorDiagnostics, registerProjectCommands } from './project-commands.js';
 import { projectReport } from './report.js';
+import { reviewProject } from './review.js';
 import { watchProject } from './watch.js';
 
 declare const CHANGJI_VERSION: string;
@@ -77,7 +78,7 @@ function selectedPlatforms(input: string | undefined, defaults: Platform[]): Pla
   const selected: Platform[] = [];
   for (const token of input.split(',')) {
     const platform = platforms.find((item) => item === token.trim());
-    if (!platform) throw new CliError('export.invalid_platform', '平台应为 jimeng、kling、xiaoyunque、doubao 或 all。');
+    if (!platform) throw new CliError('export.invalid_platform', `平台应为 ${platforms.join('、')} 或 all。`);
     if (!selected.includes(platform)) selected.push(platform);
   }
   return selected;
@@ -119,6 +120,13 @@ projectCommand('check', '检查项目格式、引用和连戏，显示位置及�
   .option('--format <format>', '诊断输出格式，可选 text 或 json，默认 text')
   .action(async (path: string | undefined, options: CheckOptions) => {
     process.exitCode = await runCheck(await rootFor(path), options);
+  });
+
+projectCommand('review', '逐条审阅检查结果，可接受安全修复、跳过或持久忽略。')
+  .option('--once', '只显示下一条待审阅问题并退出')
+  .option('--json', '输出待审阅问题的 JSON 数组')
+  .action(async (path: string | undefined, options: { once?: boolean; json?: boolean }) => {
+    process.exitCode = await reviewProject(await rootFor(path), options);
   });
 
 projectCommand('watch', '检查项目并监视源文件，保存后自动复查。')
@@ -163,13 +171,14 @@ projectCommand('doctor', '检查 Node.js 版本、项目文件布局和数据格
     }
   });
 
-projectCommand('export', '导出即梦、可灵、小云雀或豆包的镜头提示词。', 'prompt')
+projectCommand('export', '导出即梦、可灵、通用等镜头提示词和角色一致性卡。', 'prompt')
   .option('-p, --platform <platforms>', '平台标识用逗号分隔，all 表示全部平台')
   .option('-o, --out <directory>', '输出目录，默认项目下的 exports/')
   .option('-f, --format <format>', '输出 md 或 json，默认 md')
   .option('-e, --episode <id>', '仅导出指定剧集')
   .option('--shot-list', '同时导出分镜 CSV')
-  .option('--characters-lock', '另存独立的角色锁定卡，可在镜头创作前单独导出')
+  .option('--characters-lock', '同时导出角色一致性卡，无镜头时可单独导出')
+  .option('--no-characters-lock', '省略 Markdown 默认附带的角色一致性卡')
   .action(async (path: string | undefined, options: { platform?: string; out?: string; format?: string; episode?: string; shotList?: boolean; charactersLock?: boolean }) => {
     const format = options.format ?? 'md';
     if (format !== 'md' && format !== 'json') throw new CliError('export.invalid_format', '导出格式应为 md 或 json。');
@@ -197,7 +206,7 @@ projectCommand('export', '导出即梦、可灵、小云雀或豆包的镜头提
       files.set(`shots${suffix}.csv`, serializeShotList(episodes));
       labels.push('分镜表');
     }
-    if (options.charactersLock) {
+    if (options.charactersLock ?? (format === 'md')) {
       files.set(`characters-lock${suffix}.${format}`, serializeCharactersLock(project, format, options.episode ? episodes : undefined));
       labels.push('角色锁定卡');
     }

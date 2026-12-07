@@ -3,3 +3,5 @@ node_modules/
 PROMPT*.txt
 codex-*.txt
 *.log
+.changji/
+.changji-write/

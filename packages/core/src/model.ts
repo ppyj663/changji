@@ -47,15 +47,15 @@ export function parseConfig(v: Validation): ProjectConfig {
   if (configured.platforms !== undefined) {
     for (const [index, platform] of v.list(configured.platforms, ['export', 'platforms']).entries()) {
       const path = ['export', 'platforms', index];
-      if (!isPlatform(platform)) v.problem(path, '未知导出平台。', '使用 jimeng、kling、xiaoyunque 或 doubao。');
+      if (!isPlatform(platform)) v.problem(path, '未知导出平台。', `使用 ${platforms.join('、')} 中的平台标识。`);
       else if (exportPlatforms.includes(platform)) v.duplicate(path, platform);
       else exportPlatforms.push(platform);
     }
-    if (exportPlatforms.length === 0) v.problem(['export', 'platforms'], '至少需要一个默认平台。', '添加一个平台标识，或省略该字段以使用全部平台。');
+    if (exportPlatforms.length === 0) v.problem(['export', 'platforms'], '至少需要一个默认平台。', '添加一个平台标识，或省略该字段以使用即梦、可灵和通用模板。');
   }
   return {
     source: v.source([]), version: 1, title: v.string(data.title, ['title']), rules,
-    exportPlatforms: configured.platforms === undefined ? [...platforms] : exportPlatforms,
+    exportPlatforms: configured.platforms === undefined ? ['jimeng', 'kling', 'generic'] : exportPlatforms,
   };
 }
 

@@ -1,7 +1,7 @@
 export const severities = ['error', 'warn', 'info'] as const;
 export type Severity = (typeof severities)[number];
 
-export const platforms = ['jimeng', 'kling', 'xiaoyunque', 'doubao'] as const;
+export const platforms = ['jimeng', 'kling', 'generic', 'xiaoyunque', 'doubao'] as const;
 export type Platform = (typeof platforms)[number];
 
 export interface Source {

@@ -3,7 +3,7 @@
   "publisher": "changji",
   "displayName": "场记项目文件",
   "description": "高亮场记 YAML，并在问题面板中显示本地连戏诊断。",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "engines": {

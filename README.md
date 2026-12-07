@@ -1,16 +1,12 @@
 ﻿# 场记 / changji
 
-**把一份普通剧本丢进去，立刻看见连戏问题。**
-
-场记是本地优先的命令行工具。它把角色、道具、词表和分镜收成 Git 友好的文件夹，然后像场记员一样核对：谁的发型变了、钥匙怎么凭空出现、同一时间线怎么倒着走、剧本里的叫法为什么前后不一。
-
-不联网。不强迫你手写一堆 YAML 才能开始——先 `import` 再 `check`。
+场记 0.4.0 是一款离线短剧制作 CLI。导入剧本后，它用 YAML 和 Markdown 登记角色、道具和镜头，找出外观、用词及连戏问题，支持逐条审改，并生成可直接复制到即梦、可灵或其他制作工具的分镜提示词。
 
 ---
 
 ## 一眼看懂
 
-仓库里的门面示例是十集乱稿 **《凌晨四点十七分》**：8 个角色、70 个镜头、故意埋下外观漂移、名字写错、道具进出、时间线冲突、词表混用等真实问题。
+示例 **《凌晨四点十七分》** 有 10 集、8 个角色、70 个镜头，包含外观漂移、角色名写错、道具进出、时间线冲突和词表混用。运行 `changji review ./examples/four-seventeen` 可逐条看诊断和分镜上下文。
 
 ```text
 PS> changji check .\examples\four-seventeen
@@ -61,21 +57,25 @@ cd changji
 
 ---
 
-## 快速开始：导入 → 检查
+## 快速开始
 
 ```powershell
 changji import .\examples\scripts\凌晨四点十七分.md .\my-show
 changji check .\my-show
-changji report .\my-show
+changji review .\my-show
+changji fix .\my-show --dry-run
+changji export .\my-show --episode ep01 --platform jimeng,kling,generic
 ```
 
-`import` 读中文 Markdown / 纯文本 / 简化 Fountain（场次、角色：台词、【镜头】、△动作、INT./EXT. 等），自动生成角色卡、剧集和镜头骨架。
+导入样例会根据人物小传识别「小许」和「ZHOU JING」的正式角色，并为防水回执袋等道具建卡。样例留了一处待补地点，也有相邻镜头的道具进出需要核对。审阅时按 `a` 接受当前安全修复、`s` 跳过、`i` 忽略、`q` 退出。批量修复先看预览，确认后用 `fix --yes` 写入。旧项目可在 `.gitignore` 加上 `.changji/`，把忽略状态留在本机。
 
-想直接看「埋雷」后的打击力：
+在 `my-show/exports/` 打开对应平台的 `prompts-*-ep01.md`，复制目标镜头的代码块。用 `characters-lock-ep01.md` 核对固定外观和本集服化，补齐标为「待补充」的制作信息。自动检查适合在每次修改后复跑。
+
+体验完整的十集示例时，可先列出当前第一条待审阅问题。
 
 ```powershell
 changji check .\examples\four-seventeen
-changji stats .\examples\four-seventeen
+changji review .\examples\four-seventeen --once
 ```
 
 小示例仍保留：`examples/night-shift`（《夜班便利店》）、`examples/orbital-repair`（《轨道维修工》）。
@@ -88,15 +88,16 @@ changji stats .\examples\four-seventeen
 | --- | --- |
 | `import <剧本> [目录]` | 从普通剧本生成场记项目 |
 | `check [路径]` | 连戏 / 一致性检查（`--format json`） |
+| `review [路径]` | 逐条审改（`--once` 看下一条，`--json` 取列表） |
 | `fix [路径]` | 预览或应用安全修复（默认 dry-run，`--yes` 写入） |
-| `export [路径]` | 导出即梦 / 可灵 / 小云雀 / 豆包提示词 |
+| `export [路径]` | 导出即梦、可灵、通用等提示词及角色一致性卡 |
 | `watch [路径]` | 保存后自动复查 |
 | `report [路径]` | 中文 Markdown 项目报告 |
 | `add` / `generate` / `show` | 增补角色、剧集、镜头、道具、地点、词表 |
 | `init -t night-shift\|orbital-repair\|empty` | 从模板脚手架 |
 | `doctor` / `stats` / `rules` | 环境体检、时长统计、规则清单 |
 
-完整说明：[命令手册](docs/commands.md) · [导入与工作流](docs/workflow.md) · [规则手册](docs/rules.md) · [项目格式](docs/project-format.md)
+[命令手册](docs/commands.md) · [工作流](docs/workflow.md) · [剧本导入](docs/import.md) · [提示词导出](docs/exports.md) · [项目格式](docs/project-format.md)
 
 ---
 
@@ -113,6 +114,7 @@ pnpm install
 pnpm build
 pnpm test
 pnpm typecheck
+pnpm lint
 node .\packages\cli\dist\index.js --help
 ```
 

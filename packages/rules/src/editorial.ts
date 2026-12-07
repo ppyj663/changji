@@ -1,6 +1,7 @@
 import { fieldSource } from '@changji/types';
 import type { Rule } from '@changji/types';
 import { sceneGroups } from './scenes.js';
+import { allowedSpeakers, orphanSpeakerMessage, speakerLabel } from './character-labels.js';
 
 export const orphanSpeaker: Rule = {
   code: 'dialogue.orphan_speaker',
@@ -11,17 +12,13 @@ export const orphanSpeaker: Rule = {
     for (const episode of project.episodes) {
       for (const shot of episode.shots) {
         if (!shot.dialogue) continue;
-        const allowed = new Set(['旁白', ...episode.characters, ...shot.characters.map((person) => person.id)]);
-        for (const id of [...allowed]) {
-          const card = project.characters.get(id);
-          if (card) for (const name of [card.name, ...card.aliases]) allowed.add(name.normalize('NFKC'));
-        }
+        const allowed = allowedSpeakers(project.characters, [...episode.characters, ...shot.characters.map(({ id }) => id)]);
         const reported = new Set<string>();
         for (const line of shot.dialogue.split(/\r?\n/u)) {
-          const label = /^\s*([\p{L}\p{N}_-][\p{L}\p{N}_ -]{0,39})\s*[:：]/u.exec(line)?.[1]?.trim().normalize('NFKC');
+          const label = speakerLabel(line)?.[2]?.normalize('NFKC');
           if (!label || allowed.has(label) || reported.has(label)) continue;
           reported.add(label);
-          report(fieldSource(shot, 'dialogue'), `镜头 ${shot.id} 的说话人“${label}”不在本镜头或本集角色清单中。`);
+          report(fieldSource(shot, 'dialogue'), orphanSpeakerMessage(shot.id, label));
         }
       }
     }
@@ -126,7 +123,8 @@ export const unregisteredPropMention: Rule = {
         const prose = line.replaceAll(/【道具\s*[:：]\s*([^】]+)】/gu, (match: string, label: string, offset: number) => {
           const name = label.trim();
           if (!name) return match;
-          const matches = cards.filter((card) => card.name === name || card.id === name);
+          const key = name.normalize('NFKC').toLowerCase();
+          const matches = cards.filter((card) => card.name.normalize('NFKC').toLowerCase() === key || card.id === name);
           if (matches.length === 0) flag(name, offset + 1, '尚未建卡');
           else if (!matches.some((card) => declared.has(card.id))) flag(matches[0]!.name, offset + 1, '尚未列入本集');
           return ' '.repeat(match.length);

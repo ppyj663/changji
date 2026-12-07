@@ -19,6 +19,7 @@ export {
   orphanSpeaker, framingJump, unusedCharacter, undefinedShotLocation, unregisteredPropMention, missingAction, bibleStub,
 };
 
-export { appearanceValuesMatch } from './characters.js';
-export { normalizeGlossary } from './glossary.js';
+export { appearanceValueIsKnown, appearanceValuesMatch } from './characters.js';
+export { glossaryMatches, glossaryMessage, normalizeGlossary } from './glossary.js';
+export { allowedSpeakers, characterLabelIndex, orphanSpeakerMessage, speakerLabel, uniqueCharacter } from './character-labels.js';
 export { sceneGroups } from './scenes.js';

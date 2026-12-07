@@ -31,6 +31,7 @@ test('CLI 初始化示例、诊断、角色、统计和四平台导出', async (
 
   assert.match(cli(['export', target]).stdout, /已导出小云雀/u);
   assert.deepEqual((await readdir(join(target, 'exports'))).sort(), [
+    'characters-lock.md',
     'prompts-doubao.md', 'prompts-jimeng.md', 'prompts-kling.md', 'prompts-xiaoyunque.md',
   ]);
   const packPath = join(target, '自选输出/prompts-kling-ep02.json');
@@ -106,6 +107,7 @@ test('分集导出可附带一份可用电子表格打开的 CSV', async (t) => 
   assert.match(stdout, /已导出分镜表/u);
   const output = join(target, 'exports');
   assert.deepEqual((await readdir(output)).sort(), [
+    'characters-lock-ep02.md',
     'prompts-doubao-ep02.md', 'prompts-kling-ep02.md', 'shots-ep02.csv',
   ]);
   const csv = await readFile(join(output, 'shots-ep02.csv'), 'utf8');
@@ -119,7 +121,7 @@ test('分集导出可附带一份可用电子表格打开的 CSV', async (t) => 
 });
 
 test('根命令、子命令和所有别名的帮助为简体中文', () => {
-  for (const command of ['', 'init', 'check', 'validate', 'prompt', 'export', 'status', 'overview',
+  for (const command of ['', 'init', 'check', 'review', 'validate', 'prompt', 'export', 'status', 'overview',
     'characters', 'cast', 'episodes', 'list', 'stats', 'rules', 'doctor']) {
     const { stdout } = cli([...(command ? [command] : []), '--help']);
     assert.match(stdout, /^用法：changji/u);
@@ -127,7 +129,7 @@ test('根命令、子命令和所有别名的帮助为简体中文', () => {
     assert.match(stdout, /显示帮助/u);
     assert.doesNotMatch(stdout, /\[options\]|Usage:|Arguments:|^  path\s/mu);
   }
-  assert.match(cli(['--version']).stdout, /^0.3.0\s*$/u);
+  assert.match(cli(['--version']).stdout, /^0\.4\.0\s*$/u);
   assert.match(cli(['unknown'], { status: 2 }).stderr, /\[cli\.usage\].*未知命令/u);
   assert.match(cli(['check', '--format'], { status: 2 }).stderr, /缺少参数值/u);
 });

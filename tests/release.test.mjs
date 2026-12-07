@@ -71,18 +71,18 @@ test('check 的 0、1、2 退出码适用于干净项目、结构错误和用法
   assert.match(invalid.stderr, /check.invalid_format/u);
 });
 
-test('四平台 JSON、分镜和角色锁定卡重跑结果逐字节一致', async (t) => {
+test('五种模板的 JSON、分镜和角色锁定卡重跑结果逐字节一致', async (t) => {
   const root = await tempDirectory(t);
   cli(['init', root, '--template', 'orbital-repair']);
   const args = ['export', root, '--platform', 'all', '--episode', 'ep02', '--format', 'json', '--shot-list', '--characters-lock'];
   cli(args);
   const output = join(root, 'exports');
   const files = (await readdir(output)).sort();
-  assert.equal(files.length, 6);
+  assert.equal(files.length, 7);
   const before = await Promise.all(files.map((file) => readFile(join(output, file))));
   cli(args);
   assert.deepEqual(await Promise.all(files.map((file) => readFile(join(output, file)))), before);
-  for (const [platform, label] of [['jimeng', '视角'], ['kling', '摄影机位置'], ['xiaoyunque', '镜头方位'], ['doubao', '取景角度']]) {
+  for (const [platform, label] of [['jimeng', '视角'], ['kling', '摄影机位置'], ['generic', '机位'], ['xiaoyunque', '镜头方位'], ['doubao', '取景角度']]) {
     const pack = JSON.parse(await readFile(join(output, `prompts-${platform}-ep02.json`), 'utf8'));
     assert.equal(pack.schemaVersion, 1);
     assert.equal(pack.version, 1);
@@ -97,6 +97,7 @@ test('四平台 JSON、分镜和角色锁定卡重跑结果逐字节一致', asy
   const lock = JSON.parse(await readFile(join(output, 'characters-lock-ep02.json'), 'utf8'));
   assert.equal(lock.schemaVersion, 1);
   assert.deepEqual(lock.characters.map(({ id }) => id), ['he-yang', 'xu-yao', 'zou-ning']);
+  assert.ok(lock.characters.find(({ id }) => id === 'xu-yao').wardrobe[0].looks.some(({ clothing }) => clothing === '墨白舱外服'));
 });
 
 test('角色锁定卡可在第一张镜头创建前单独导出', async (t) => {

@@ -1,21 +1,25 @@
 # 从建档到审片
 
-## 最快路径：导入普通剧本
+## 导入、检查、审改和导出
 
 如果你手里已经有中文剧本或分镜稿，不必先手写 YAML：
 
 ```sh
 changji import ./examples/scripts/凌晨四点十七分.md ./my-show
 changji check ./my-show
-changji report ./my-show
+changji review ./my-show
+changji fix ./my-show --dry-run
+changji export ./my-show --episode ep01 --platform jimeng,kling,generic
 ```
 
-`import` 会识别「第 N 集」、场次、角色台词、【镜头】、△动作，以及简化 Fountain 场景标题。导入后可再 `add` / `fix` 补外观锁和词表。
+`import` 会生成角色、地点、道具、剧集和分镜。打开导入的 `characters/`，确认姓名、别名和 `appearanceLock`。场次标题没有地点时，可以先用 `add location` 建卡，然后把地点 ID 登记到剧集和镜头。道具进出问题在 `shots.yaml` 中核对，必要时填写 `propChanges`。补齐服装和妆容后，分集角色卡就能用作生成参考。
 
-想直接体验「乱稿被查出来」的打击力，可对门面示例运行：
+在十集示例里体验完整的诊断队列。
 
 ```sh
 changji check ./examples/four-seventeen
+changji review ./examples/four-seventeen
+changji review ./examples/four-seventeen --once
 ```
 
 ---
@@ -52,18 +56,19 @@ changji add shot ep01 --scene opening --location studio --character ling --frami
 ```sh
 changji doctor
 changji check
+changji review
 changji fix --dry-run
 changji fix --yes
 changji check --strict
 ```
 
-先修复 `doctor` 提示的格式问题，再处理 `check` 的内容诊断。确认 `fix` 预览后应用写入。词表、角色外观和证据充分的同场漏填地点可以自动调整，其余诊断按文件和行号手动核对。工作期间可在另一个终端运行 `changji watch`，保存修改后会自动复查。脚本里可用 `changji watch --once --strict` 检查一次并获取退出码。[命令与退出码](commands.md) · [修复范围](fix.md)
+先处理 `doctor` 的格式问题，再用 `review` 查看每条内容诊断所在的镜头或正文。按 `a` 接受当前安全修复，按 `s` 暂时跳过，按 `i` 保存忽略状态。其余问题按显示的文件和行号手动修改。批量处理时先看 `fix --dry-run`，确认后运行 `fix --yes`。工作期间可在另一个终端运行 `changji watch`，保存后自动复查。脚本可用 `review --json` 获取当前队列和 `check --strict` 判断是否通过。[命令与退出码](commands.md) · [修复范围](fix.md)
 
 ## 交付评审材料
 
 ```sh
 changji report --out exports/review.md
-changji export --episode ep01 --platform kling --shot-list --characters-lock
+changji export --episode ep01 --platform jimeng,kling,generic --shot-list
 ```
 
-把 `exports/review.md` 用于核对角色、实际与目标时长及未解决的诊断。`exports/shots-ep01.csv` 可用于审片排表，`exports/prompts-kling-ep01.md` 提供逐镜头提示词，`exports/characters-lock-ep01.md` 便于核对角色参考素材。切换制作平台时可使用 `--platform all` 生成全部提示词包。[导出格式](exports.md)
+把 `exports/review.md` 用于核对角色、时长和未解决的诊断，把 `exports/shots-ep01.csv` 用于审片排表。先在 `exports/characters-lock-ep01.md` 核对角色固定外观、对应场次的服化和换装原因，再从 `exports/prompts-kling-ep01.md` 或另一个平台文件复制目标镜头的提示词。需要五套模板时可用 `--platform all`。[导出格式](exports.md)

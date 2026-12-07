@@ -69,3 +69,40 @@ test('fix 尊重关闭的规则，且不会用早期镜头猜测缺少锁定的�
   assert.match(raw, /眼色: 棕色/u);
   assert.match(raw, /action: 热柜/u);
 });
+
+test('fix 只归一无歧义的姓名和说话人标签，保留原对白及无法确认的标注', async (t) => {
+  const root = await fixtureProject(t);
+  const shot = join(root, 'episodes/ep01/shots.yaml');
+  await replace(join(root, 'characters/lin.md'), 'aliases: [小乔]', 'aliases: [小乔, Qiao, Ghost]');
+  await replace(join(root, 'characters/chen.yaml'), 'name: 陈默', 'name: 陈默\naliases: [Ghost]');
+  await writeFile(shot, [
+    'shots:',
+    '  - id: s01', '    duration: 4', '    framing: 中景', '    location: shop', '    action: 开门',
+    '    characters: [{id: lin, name: 小乔}]',
+    '    dialogue: |-', '      LIN ：正文里的 LIN 不动。', '      qIaO: 我来。', '      GHOST：继续。', '      路人：等等。',
+    '  - {id: s02, duration: 4, framing: 中景, location: shop, action: 转身, characters: [{id: lin, name: 林乔}, {id: chen, name: 陈墨}]}', '',
+  ].join('\n'));
+  const original = await readFile(shot, 'utf8');
+  const preview = cli(['fix', root]).stdout;
+  assert.match(preview, /小乔.*林乔/u);
+  assert.match(preview, /qIaO.*林乔/u);
+  assert.doesNotMatch(preview, /GHOST|陈墨|路人/u);
+  assert.equal(await readFile(shot, 'utf8'), original);
+  cli(['fix', root, '--yes']);
+  const modified = await readFile(shot, 'utf8');
+  assert.match(modified, /name: 林乔/u);
+  assert.match(modified, /林乔 ：正文里的 LIN 不动。\n      林乔: 我来。\n      GHOST：继续。\n      路人：等等。/u);
+  assert.match(modified, /name: 陈墨/u);
+  assert.match(cli(['fix', root]).stdout, /没有可自动修复/u);
+});
+
+test('fix 的全角词表变体使用显式映射，保留相邻编号与已登记的推荐词', async (t) => {
+  const root = await fixtureProject(t);
+  const script = join(root, 'episodes/ep01/script.md');
+  await writeFile(join(root, 'glossary/terms.yaml'),
+    'terms: [{preferred: 一号柜, variants: [CAB-1]}, {preferred: ＣＡＢ－２, variants: [备用柜]}]\n');
+  await writeFile(script, '取出ＣＡＢ－１和CAB-1，ＣＡＢ－１０旁是ＣＡＢ－２。\n');
+  cli(['fix', root, '--yes']);
+  assert.equal(await readFile(script, 'utf8'), '取出一号柜和一号柜，ＣＡＢ－１０旁是ＣＡＢ－２。\n');
+  assert.match(cli(['fix', root, '--yes']).stdout, /没有可自动修复/u);
+});

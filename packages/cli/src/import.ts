@@ -142,13 +142,14 @@ export async function importScreenplay(file: string, path: string | undefined, o
   }
   const files = new Map<string, string>([
     ['changji.yaml', yamlText({ version: 1, title: project.title })],
-    ['.gitignore', 'exports/\n'],
+    ['.gitignore', 'exports/\n.changji/\n.changji-write/\n'],
     ['glossary/terms.yaml', yamlText({ terms: [] })],
   ]);
   for (const person of project.characters) {
-    files.set('characters/' + person.id + '.yaml', yamlText({ ...person, aliases: [], appearanceLock: { 备注: '由剧本导入，请补齐固定外观' } }));
+    files.set('characters/' + person.id + '.yaml', yamlText(person));
   }
   for (const location of project.locations) files.set('locations/' + location.id + '.yaml', yamlText(location));
+  for (const prop of project.props) files.set('props/' + prop.id + '.yaml', yamlText(prop));
   let count = 0;
   for (const { script, shots, ...episode } of project.episodes) {
     const base = 'episodes/' + episode.id;
@@ -159,7 +160,7 @@ export async function importScreenplay(file: string, path: string | undefined, o
   }
 
   const summary = '《' + project.title + '》 · ' + project.episodes.length + ' 集 · ' + count + ' 个镜头 · '
-    + project.characters.length + ' 个角色 · ' + project.locations.length + ' 个地点';
+    + project.characters.length + ' 个角色 · ' + project.locations.length + ' 个地点 · ' + project.props.length + ' 个道具';
   if (options.dryRun) {
     console.log('导入预览 · ' + summary + '\n目标目录：' + target);
     for (const name of files.keys()) console.log('  ' + name);

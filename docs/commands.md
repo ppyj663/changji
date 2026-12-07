@@ -1,5 +1,6 @@
 # 命令手册
 
+适用于场记 0.4.0。项目文件仍使用 `version: 1`。
 
 ## import
 
@@ -35,6 +36,7 @@ changji import ./draft.md ./my-show --force
 | `stats [路径]` | | 汇总各集及全项目的分镜数和时长。 |
 | `rules [路径]` | | 查看所有规则，以及项目中的生效级别和开关。 |
 | `check [路径]` | `validate` | 检查数据格式、引用、连戏和术语。 |
+| `review [路径]` | | 逐条审阅诊断，可接受安全修复、跳过或忽略。 |
 | `watch [路径]` | | 初次检查并在源文件变化后复查。 |
 | `report [路径]` | | 生成概览、角色、分集时长和本次诊断摘要。 |
 | `doctor [路径]` | | 检查 Node.js、配置和目录结构。 |
@@ -73,6 +75,7 @@ changji generate shots ep01 --count 3 --duration 5
 
 ```sh
 changji check ./station --format json --strict
+changji review ./station
 changji doctor ./station --strict
 changji rules ./station
 changji fix ./station --dry-run
@@ -91,6 +94,27 @@ changji fix ./station --yes
 
 `fix` 默认等同于 `--dry-run`。应用预览中的改动时用 `-y, --yes`。[修复范围与示例](fix.md)
 
+## 逐条审阅
+
+```sh
+changji review ./examples/four-seventeen
+changji review ./examples/four-seventeen --once
+changji review ./examples/four-seventeen --json
+```
+
+`review` 使用与 `check` 一致的诊断顺序。交互模式显示错误码、严重级别、源位置、修复建议，以及能定位到的剧集、镜头、角色或正文。输入操作键后按回车。
+
+| 键 | 操作 |
+| --- | --- |
+| `a` | 接受屏幕上显示的当前安全修复并刷新诊断。有安全修复时可用。 |
+| `s` | 本轮跳过，下一次运行继续显示。 |
+| `i` | 忽略当前问题，跨会话保存在 `.changji/review-state.json`。 |
+| `q` 或 Ctrl+C | 退出。 |
+
+`--once` 只显示下一条待审阅问题。`--json` 输出待审阅问题的数组，每项包含原诊断、`id`、可用的 `context` 和 `fixes` 预览。未连接交互终端时默认输出文本列表。以上三种模式都无需输入，正常获取结果时返回 `0`，项目无法加载时返回 `1`，参数或运行错误返回 `2`。
+
+新导入和新建项目的 `.gitignore` 已包含 `.changji/`，已有项目可手动追加该规则。删除 `.changji/review-state.json` 可恢复全部已忽略的问题。忽略状态仅用于 `review`，`check` 仍报告全部诊断。修改问题对应的正文、位置或诊断内容后，更新的诊断可能重新出现。
+
 ## 监视和项目报告
 
 ```sh
@@ -108,7 +132,7 @@ changji report ./station --out exports/review.md
 ## 导出
 
 ```sh
-changji export ./station -p kling,doubao -e ep02 -f json -o review --shot-list --characters-lock
+changji export ./station -p jimeng,kling,generic -e ep02 --shot-list
 ```
 
-`-p, --platform` 可用逗号分隔平台，或传 `all`。`-e, --episode` 使用剧集 ID。`-f, --format` 选择 `md` 或 `json`。`-o, --out` 使用相对项目根目录的路径或绝对路径。`--shot-list` 增加一份分镜 CSV，`--characters-lock` 增加角色锁定卡。[完整导出格式](exports.md)
+`-p, --platform` 可用逗号分隔平台，或传 `all`。`-e, --episode` 使用剧集 ID。`-f, --format` 选择 `md` 或 `json`。`-o, --out` 接受相对项目根目录或绝对路径。`--shot-list` 增加分镜 CSV。Markdown 默认附带角色一致性卡，可用 `--no-characters-lock` 省略。显式加 `--characters-lock` 可在 JSON 导出中附带卡片，或在无镜头的项目中生成卡片。[完整导出格式](exports.md)

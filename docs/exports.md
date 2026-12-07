@@ -1,26 +1,28 @@
 # 提示词导出
 
 ```sh
+changji export ./my-show -p jimeng,kling,generic -e ep01 --shot-list
 changji export ./my-show --platform all
 changji prompt ./my-show -p kling,doubao -e ep02 -f json -o review --shot-list --characters-lock
 ```
 
-默认从 `changji.yaml` 读取平台列表，导出 Markdown 到项目目录内的 `exports/`。相对的 `--out` 路径以项目根目录为准，也可传绝对路径。
+场记 0.4.0 默认把 Markdown 写到项目内的 `exports/`。平台来自 `changji.yaml` 的 `export.platforms`，省略该配置时使用即梦、可灵和通用。相对的 `--out` 路径以项目根目录为准，也可传绝对路径。默认输出每个平台一份提示词和一份角色一致性卡。
 
 | 平台 | 标识 | 模板侧重点 |
 | --- | --- | --- |
 | 即梦 | `jimeng` | 人物一致性、动作节拍、构图、视角与剪辑接点 |
 | 可灵 | `kling` | 主体外观、镜头运动、摄影机位置与转场衔接 |
+| 通用 | `generic` | 景别、时长、动作、连续性和视觉风格，适合按字段复制到其他工具 |
 | 小云雀 | `xiaoyunque` | 剧情动作、整片风格、镜头方位与分镜接续 |
 | 豆包 | `doubao` | 单镜头任务、画面要求、取景角度和前后镜头衔接 |
 
-每条提示词使用镜头景别、时长、角色、地点、在场道具、动作和可选对白。若填写 `cameraAngle` 或 `cutReason`，平台模板会加入相应的机位和剪辑说明。角色姓名及固定外观取自角色卡，镜头的 `clothing` 和 `makeup` 作为补充。全片风格来自 `bible/style.md`。平台模板输出可复制的文案，适合在对应平台填写提示词。
+每条提示词使用镜头景别、时长、角色、地点、在场道具、动作和可选对白。若填写 `cameraAngle` 或 `cutReason`，模板会加入相应的机位和剪辑说明。固定外观来自角色卡，服装和妆容来自当前镜头或同一连续场次里该角色最近一次填写的值。切换场次后以新场次记录为准。全片风格来自 `bible/style.md`。
 
 ## 文件名和格式
 
 - 导出全项目时形如 `prompts-jimeng.md`。
 - 导出指定集时形如 `prompts-jimeng-ep02.json`。
-- Markdown 按剧集、镜头分组，提示词位于可整段复制的纯文本代码块。
+- Markdown 按剧集、镜头分组。在对应平台文件内找到要制作的镜头，把代码块整段复制到提示词输入框。
 - JSON 包含 `schemaVersion`。提示词包保留原有的 `version` 字段。`locationId`、`storyTime`、`cameraAngle`、`cutReason` 由镜头实际提供的值决定。
 
 ```json
@@ -56,11 +58,11 @@ changji prompt ./my-show -p kling,doubao -e ep02 -f json -o review --shot-list -
 
 表格按剧集和镜头顺序排列。每行包含剧集、镜头、场次、景别、时长、地点 ID、角色 ID、道具 ID、动作、对白、机位、接续说明、故事起止分钟、服装与妆容、道具进出、源文件和画面提示。同一格内多个角色或道具 ID 用顿号分隔。CSV 使用带 BOM 的 UTF-8，便于在常见电子表格软件中打开。会被识别成公式的文本单元格加单引号前缀。
 
-## 独立角色锁定卡
+## 角色一致性卡
 
-`--characters-lock` 生成 `characters-lock.md` 或 `characters-lock.json`，按角色 id 排序，列出正式姓名、别名和 `appearanceLock`。使用 `--episode ep02` 时，输出名变为 `characters-lock-ep02.*`，范围是本集登记或实拍出镜的角色。角色锁定 JSON 含 `schemaVersion: 1`、项目标题和 `characters` 数组。
+Markdown 默认附带 `characters-lock.md`。文件按角色 ID 排序，每个角色提供正式姓名、别名和可整段复制的固定外观。分集服化按场次与镜头列出，包含服装、妆容和已填写的换装原因。相同服化会合并列出对应镜头，缺失项标为「待补充」。
 
-项目尚未添加镜头时，`changji export ./my-show --characters-lock` 仍可生成锁定卡，便于制作角色参考素材。
+使用 `--episode ep02` 时，文件名为 `characters-lock-ep02.md`，只包含本集登记或出镜的角色。使用 `--no-characters-lock` 可省略配套文件。需要机器读取时，可用 `--format json --characters-lock` 生成 `characters-lock.json`，其中 `wardrobe` 列出分集的场次、镜头和服化记录。项目尚未添加镜头时，可运行 `changji export ./my-show --characters-lock` 单独生成卡片。
 
 ## 随提示词包交付项目报告
 

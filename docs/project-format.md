@@ -17,7 +17,7 @@ export:
   platforms: [jimeng, kling]
 ```
 
-`version` 与 `title` 必填。省略规则时按内置级别启用全部规则。规则可用布尔值简写，也可单独设置 `enabled` 和 `severity`。省略导出平台时选中全部四个平台。
+`version` 与 `title` 必填。省略规则时按内置级别启用全部规则。规则可用布尔值简写，也可单独设置 `enabled` 和 `severity`。省略导出平台时使用 `jimeng`、`kling` 和 `generic`。还可配置 `xiaoyunque` 和 `doubao`。
 
 CLI 0.2.1 继续读取 `version: 1`。`bible/synopsis.md`、`bible/world.md` 和 `bible/style.md` 分别记录梗概、世界设定和美术基调。`doctor` 会提示缺少或留空的设定页，`check` 会提示已有页面中的占位正文。[规则配置](rules.md)
 

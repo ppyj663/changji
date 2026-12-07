@@ -7,6 +7,7 @@ PROMPT*.txt
 codex-*.txt
 *.log
 exports/
+.changji/
 
 BUILD_NOTES.md
 _check-demo-raw.txt
